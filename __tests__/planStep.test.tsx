@@ -189,6 +189,23 @@ describe("C6 screen", () => {
     expect(mockDraft.createDraft).toHaveBeenCalledTimes(1);
   });
 
+  it("layout events: the offsets are read at once (React Native clears the event before a state update runs); Adjust scrolls to the budgets", async () => {
+    const onScrollTo = jest.fn();
+    render(<PlanStep today={TODAY} onHome={jest.fn()} onScrollTo={onScrollTo} />);
+    await screen.findByText("Fits your usual income");
+    // Like React Native: the event's nativeEvent is gone by the time React applies the update.
+    const layout = (testID: string, y: number) =>
+      act(() => {
+        const event: { nativeEvent: { layout: { y: number } } | null } = { nativeEvent: { layout: { y } } };
+        screen.getByTestId(testID).props.onLayout(event);
+        event.nativeEvent = null;
+      });
+    await layout("plan-step", 400);
+    await layout("plan-budgets", 90);
+    fireEvent.press(screen.getByText("Adjust"));
+    expect(onScrollTo).toHaveBeenCalledWith(490);
+  });
+
   it("an already approved plan shows the approved card", async () => {
     mockDraft.currentPlan.mockResolvedValue({ plan_proposal: draft({ status: "approved", approved_at: "2026-11-26T12:00:00Z" }), approved_at: "2026-11-26T12:00:00Z" });
     render(<PlanStep today={TODAY} onHome={jest.fn()} />);

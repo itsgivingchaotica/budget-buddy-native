@@ -119,7 +119,15 @@ export function PlanStep({ today, onHome, onScrollTo }: { today: string; onHome:
   const goals = [...draft.goals].sort((a, b) => draft.goal_order.indexOf(a.key) - draft.goal_order.indexOf(b.key));
 
   return (
-    <View style={styles.wrap} onLayout={(e) => setOffsets((o) => ({ ...o, step: e.nativeEvent.layout.y }))}>
+    <View
+      testID="plan-step"
+      style={styles.wrap}
+      onLayout={(e) => {
+        // Read the event now: React Native clears it before a state updater runs.
+        const y = e.nativeEvent.layout.y;
+        setOffsets((o) => ({ ...o, step: y }));
+      }}
+    >
       <View style={styles.coach}>
         <Mascot size={56} />
         <View style={styles.bubble}>
@@ -129,7 +137,14 @@ export function PlanStep({ today, onHome, onScrollTo }: { today: string; onHome:
       </View>
 
       <Card style={styles.card}>
-        <View onLayout={(e) => setOffsets((o) => ({ ...o, budgets: e.nativeEvent.layout.y }))} style={styles.cardHead}>
+        <View
+          testID="plan-budgets"
+          onLayout={(e) => {
+            const y = e.nativeEvent.layout.y;
+            setOffsets((o) => ({ ...o, budgets: y }));
+          }}
+          style={styles.cardHead}
+        >
           <Text style={styles.cardTitle} accessibilityRole="header">
             Everyday budgets
           </Text>
