@@ -345,9 +345,10 @@ function GoalsEditor({
           ) : (
             <TextInput value={g.amount ?? ""} onChangeText={(amount) => edit(g.kind, { amount })} placeholder="Amount" keyboardType="decimal-pad" accessibilityLabel={`${GOAL_LABELS[g.kind]} amount`} style={styles.input} />
           )}
-          {g.kind === "upcoming_payment" || g.kind === "purchase" ? (
+          {g.kind !== "debt_payoff" ? (
             <View style={styles.field}>
-              <Text style={styles.label}>{g.kind === "purchase" ? "By when? (optional)" : "By when?"}</Text>
+              {/* K-3 (owner, 2026-11-29): an emergency fund may have a date too. */}
+              <Text style={styles.label}>{g.kind === "upcoming_payment" ? "By when?" : "By when? (optional)"}</Text>
               <View style={styles.chips}>
                 {GOAL_DATE_CHOICES.map((m) => {
                   const date = monthsAhead(today, m);

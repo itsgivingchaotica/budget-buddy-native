@@ -4,6 +4,7 @@ import { answerLabel } from "@/components/onboarding/InterviewStep";
 import { moreWaiting } from "@/components/onboarding/MerchantsStep";
 import { billChoices, firstUnanswered, moveInOrder, nextFollowUp, goalDateLabel, goalReady, keptBills, monthsAhead, stepNumber } from "@/utils/onboarding";
 import type { OnboardingState, Question } from "@/utils/onboardingApi";
+import { isoDay } from "@/utils/plan";
 
 const mockOnb = { getOnboarding: jest.fn(), saveAnswers: jest.fn(), getFollowUps: jest.fn() };
 const mockAct = { listAccounts: jest.fn(), reviewGroups: jest.fn(), listCategories: jest.fn(), pickCategory: jest.fn(), undoCorrection: jest.fn() };
@@ -265,6 +266,22 @@ describe("Onboarding screen (C5)", () => {
         bills: [expect.objectContaining({ name: "Home rent", amount: "1850.00", day: 1, category: "rent", detected: true }), expect.objectContaining({ name: "VERIZON" })],
       })
     );
+  });
+
+  it("K-3: an emergency fund can take a date in question 4, and the date is saved", async () => {
+    mockOnb.getOnboarding.mockResolvedValue(
+      state({ step: "interview", answers: { pay: { frequency: "biweekly" }, side_income: "yes", bills: [] } })
+    );
+    render(<OnboardingScreen />);
+    expect(await screen.findByText("Question 4 of 5")).toBeTruthy();
+    fireEvent.press(screen.getAllByText("Emergency fund")[0]);
+    fireEvent.changeText(screen.getByLabelText("Emergency fund amount"), "2000");
+    expect(screen.getByText("By when? (optional)")).toBeTruthy();
+    const today = isoDay(new Date());
+    const date = monthsAhead(today, 6);
+    fireEvent.press(screen.getByText(goalDateLabel(date, today)));
+    fireEvent.press(screen.getByText("Next question"));
+    await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenLastCalledWith({ goals: [expect.objectContaining({ kind: "emergency_fund", amount: "2000", date })] }));
   });
 
   it("a server validation message is shown and the question stays", async () => {
