@@ -26,6 +26,12 @@ export function dollarsDown(amount: string): string {
   return dollarText(Math.max(0, Math.floor(toCents(amount) / 100)));
 }
 
+/** Whole dollars to the nearest dollar, for figures shown as information only
+ * ("Your usual: $289"): "289.01" → "$289", "6.95" → "$7"; never below $0. */
+export function dollarsNearest(amount: string): string {
+  return dollarText(Math.max(0, Math.round(toCents(amount) / 100)));
+}
+
 /** Whole dollars rounded up, size only: "21.67" → "$22"; "-21.67" → "$22". */
 export function dollarsUp(amount: string): string {
   return dollarText(Math.ceil(Math.abs(toCents(amount)) / 100));

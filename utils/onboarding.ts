@@ -28,8 +28,10 @@ export function keptBills(bills: BillAnswer[], kept: Record<number, boolean>): B
 export function billChoices(detected: DetectedBill[], saved: BillAnswer[] | undefined): { bills: BillAnswer[]; kept: Record<number, boolean> } {
   const found: BillAnswer[] = detected.map((b) => ({ ...b, detected: true }));
   if (!saved) return { bills: found, kept: {} };
-  const savedFound = (b: BillAnswer) => saved.find((s) => s.detected !== false && s.name === b.name);
-  const bills = [...found.map((b) => savedFound(b) ?? b), ...saved.filter((s) => !found.some((f) => f.name === s.name))];
+  // A saved found bill matches by name, or (renamed, C6 / D-034) by category, day and amount.
+  const same = (s: BillAnswer, b: BillAnswer) => s.name === b.name || (s.category === b.category && s.day === b.day && s.amount === b.amount);
+  const savedFound = (b: BillAnswer) => saved.find((s) => s.detected !== false && same(s, b));
+  const bills = [...found.map((b) => savedFound(b) ?? b), ...saved.filter((s) => !found.some((f) => s.detected !== false && same(s, f)))];
   const kept: Record<number, boolean> = {};
   bills.forEach((b, i) => {
     if (i < found.length && !savedFound(found[i])) kept[i] = false;

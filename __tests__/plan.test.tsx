@@ -30,6 +30,8 @@ jest.mock("@/utils/planApi", () => {
   return out;
 });
 jest.mock("@/utils/activityApi", () => ({ listAccounts: jest.fn(async () => [{ id: 1, name: "Everyday Checking" }]) }));
+const mockCurrentPlan = jest.fn();
+jest.mock("@/utils/planDraftApi", () => ({ currentPlan: (...a: unknown[]) => mockCurrentPlan(...a) }));
 jest.mock("@/utils/api", () => ({ api: {} }));
 const mockPush = jest.fn();
 jest.mock("expo-router", () => {
@@ -218,6 +220,20 @@ describe("Plan screen (C8)", () => {
     mockPlan.listGoals.mockResolvedValue([carFund, card]);
     mockPlan.budgetContext.mockResolvedValue({ category: "dining-out", name: "Dining Out", month: "2026-11", amount: "180.00", weekly_equivalent: "41.00", average_last_3_months: "213.40", months_averaged: 3, spent_this_month: "185.40" });
     mockPlan.fixedCategories.mockResolvedValue([{ slug: "utilities", name: "Utilities", fixed_variable: "fixed", kind: "spending" }]);
+    mockCurrentPlan.mockResolvedValue({ plan_proposal: null, approved_at: null });
+  });
+
+  it("C6: the header says when the plan was approved with the coach (and stays as before without one)", async () => {
+    mockCurrentPlan.mockResolvedValue({ plan_proposal: null, approved_at: "2026-11-29T15:00:00Z" });
+    render(<PlanScreen />);
+    expect(await screen.findByText(/^Approved Nov 29(, 2026)? · with your coach$/)).toBeTruthy();
+  });
+
+  it("C6: without an approved plan the header keeps its subtitle; a failed lookup doesn't break the tab", async () => {
+    mockCurrentPlan.mockRejectedValue(new Error("offline"));
+    render(<PlanScreen />);
+    expect(await screen.findByText("Everyday budgets · November")).toBeTruthy();
+    expect(screen.getByText("Budgets, bills and goals")).toBeTruthy();
   });
 
   it("Budgets: the summary, an over row in words, No budget yet, uncategorized", async () => {
