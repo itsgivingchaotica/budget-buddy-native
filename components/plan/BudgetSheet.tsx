@@ -24,11 +24,17 @@ export function BudgetSheet({
   target,
   onClose,
   onSaved,
+  onSave,
+  note,
 }: {
   /** The category and its current monthly budget in whole dollars (0 for "No budget yet"). */
   target: { slug: string; name: string; amount: number } | null;
   onClose: () => void;
   onSaved: () => void;
+  /** C6: save somewhere else (the draft plan) instead of the live budget. */
+  onSave?: (slug: string, amount: number) => Promise<void>;
+  /** C6: replaces the "Applies to all of <month>" note. */
+  note?: string;
 }) {
   const [amount, setAmount] = useState(0);
   const [text, setText] = useState("0");
@@ -76,7 +82,7 @@ export function BudgetSheet({
     setSaving(true);
     setError(null);
     try {
-      await saveBudget(target.slug, amount);
+      await (onSave ?? saveBudget)(target.slug, amount);
       onSaved();
     } catch {
       setError("Couldn't save that. Check your connection and try again.");
@@ -120,7 +126,7 @@ export function BudgetSheet({
         />
         <ContextRow label="Spent this month" value={context ? dollarsUp(context.spent_this_month) : "—"} divider />
       </View>
-      <Text style={styles.note}>Applies to all of {month}, including this week&apos;s Left to spend.</Text>
+      <Text style={styles.note}>{note ?? `Applies to all of ${month}, including this week's Left to spend.`}</Text>
       {error ? <ErrorBox message={error} /> : null}
       <Button label={`Save ${dollarText(amount)} a month`} onPress={save} busy={saving} disabled={!valid || saving} />
     </Sheet>

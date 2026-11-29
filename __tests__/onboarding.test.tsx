@@ -22,6 +22,20 @@ jest.mock("@/utils/activityApi", () => ({
   apiError: (e: { response?: { data?: { errors?: Record<string, string[]> } } }) => ({ fields: e?.response?.data?.errors }),
 }));
 jest.mock("@/utils/planApi", () => ({ fixedCategories: jest.fn(async () => [{ slug: "utilities", name: "Utilities", fixed_variable: "fixed", kind: "spending" }]) }));
+jest.mock("@/utils/planDraftApi", () => ({
+  currentPlan: jest.fn(async () => ({
+    approved_at: null,
+    plan_proposal: {
+      id: 7, status: "draft", source: "model", stale: false, created_at: "2026-11-26T12:00:00Z", approved_at: null,
+      intro: "Here's a gentle first plan built from your own spending.", months: 6, categories: [], bills: [], goals: [], goal_order: [],
+      income: { monthly: "4000.00", label: "Based on your usual monthly income", basis: "median" },
+      committed: { bills: "0.00", goals: "0.00", debt: "0.00", total: "0.00" }, room: "4000.00", everyday_total: "0.00", fits: true, gap: "0.00", unplanned: "4000.00",
+    },
+  })),
+  createDraft: jest.fn(),
+  adjustDraft: jest.fn(),
+  approveDraft: jest.fn(),
+}));
 jest.mock("@/utils/api", () => ({ api: {} }));
 jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn() }));
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
@@ -119,6 +133,13 @@ describe("onboarding helpers", () => {
     expect(billChoices(DETECTED, []).kept).toEqual({ 0: false, 1: false });
   });
 
+  it("a renamed found bill still matches its saved answer (category, day and amount)", () => {
+    const saved = [{ name: "Home rent", amount: "1850.00", day: 1, category: "rent", detected: true }];
+    const { bills, kept } = billChoices(DETECTED, saved);
+    expect(bills.map((b) => b.name)).toEqual(["Home rent", "VERIZON"]);
+    expect(kept).toEqual({ 1: false });
+  });
+
   it("goal dates and completeness", () => {
     expect(monthsAhead("2026-11-26", 3)).toBe("2027-02-28");
     expect(monthsAhead("2026-11-26", 6)).toBe("2027-05-31");
@@ -190,7 +211,7 @@ describe("Onboarding screen (C5)", () => {
     fireEvent.press(await screen.findByText("Yes, count it"));
     fireEvent.press(screen.getByText("Next question"));
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenLastCalledWith({ side_income: "yes" }));
-    fireEvent.press(await screen.findByLabelText(/VERIZON/));
+    fireEvent.press(await screen.findByLabelText(/^VERIZON/));
     fireEvent.press(screen.getByText("Next question"));
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenLastCalledWith({ bills: [expect.objectContaining({ name: "OAK RENT" })] }));
     fireEvent.press(await screen.findByText("Nothing for now"));
@@ -221,7 +242,7 @@ describe("Onboarding screen (C5)", () => {
     expect(await screen.findByText("Question 4 of 5")).toBeTruthy();
     fireEvent.press(screen.getByLabelText("Change your answer: Keep 1 bill"));
     expect(screen.getByText("Question 3 of 5")).toBeTruthy();
-    const verizon = screen.getByLabelText(/VERIZON/);
+    const verizon = screen.getByLabelText(/^VERIZON/);
     expect(verizon.props.accessibilityState).toMatchObject({ checked: false });
     fireEvent.press(verizon);
     fireEvent.press(screen.getByText("Next question"));
@@ -229,6 +250,21 @@ describe("Onboarding screen (C5)", () => {
       expect(mockOnb.saveAnswers).toHaveBeenLastCalledWith({ bills: [expect.objectContaining({ name: "OAK RENT" }), expect.objectContaining({ name: "VERIZON" })] })
     );
     expect(await screen.findByText("Question 4 of 5")).toBeTruthy();
+  });
+
+  it("C6 / D-034: a detected bill can be renamed in question 3; the new name is saved with the answers", async () => {
+    mockOnb.getOnboarding.mockResolvedValue(state({ step: "interview", answers: { pay: { frequency: "biweekly" }, side_income: "yes" } }));
+    render(<OnboardingScreen />);
+    fireEvent.press(await screen.findByLabelText("Rename OAK RENT"));
+    fireEvent.changeText(screen.getByLabelText("New bill name"), "Home rent");
+    fireEvent.press(screen.getByText("Save name"));
+    expect(screen.getByText("Home rent")).toBeTruthy();
+    fireEvent.press(screen.getByText("Next question"));
+    await waitFor(() =>
+      expect(mockOnb.saveAnswers).toHaveBeenLastCalledWith({
+        bills: [expect.objectContaining({ name: "Home rent", amount: "1850.00", day: 1, category: "rent", detected: true }), expect.objectContaining({ name: "VERIZON" })],
+      })
+    );
   });
 
   it("a server validation message is shown and the question stays", async () => {
@@ -258,7 +294,7 @@ describe("Onboarding screen (C5)", () => {
     await waitFor(() => expect(mockAct.pickCategory).toHaveBeenCalledWith(42, "dining-out"));
     fireEvent.press(screen.getByText("Looks good"));
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenLastCalledWith({ step: "plan" }));
-    expect(await screen.findByText("Your answers are saved")).toBeTruthy();
+    expect(await screen.findByText("Here's a gentle first plan built from your own spending.")).toBeTruthy(); // C6: step 4 is the draft plan
     await act(async () => undefined);
   });
 

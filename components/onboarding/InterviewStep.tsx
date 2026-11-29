@@ -108,7 +108,13 @@ export function InterviewStep({ questions, detectedBills, answers, start, today,
       {q.id === "side_income" ? <Chips options={q.options} value={side} onPick={setSide} /> : null}
 
       {q.id === "bills" ? (
-        <BillsEditor bills={bills} kept={kept} onToggle={(i) => setKept({ ...kept, [i]: kept[i] === false })} onAdd={(b) => setBills([...bills, b])} />
+        <BillsEditor
+          bills={bills}
+          kept={kept}
+          onToggle={(i) => setKept({ ...kept, [i]: kept[i] === false })}
+          onAdd={(b) => setBills([...bills, b])}
+          onRename={(i, name) => setBills(bills.map((b, j) => (j === i ? { ...b, name } : b)))}
+        />
       ) : null}
 
       {q.id === "goals" ? (
@@ -170,12 +176,17 @@ function BillsEditor({
   kept,
   onToggle,
   onAdd,
+  onRename,
 }: {
   bills: BillAnswer[];
   kept: Record<number, boolean>;
   onToggle: (i: number) => void;
   onAdd: (b: BillAnswer) => void;
+  /** C6 / D-034: any bill's name can be changed, detected ones included. */
+  onRename: (i: number, name: string) => void;
 }) {
+  const [renaming, setRenaming] = useState<number | null>(null);
+  const [newName, setNewName] = useState("");
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
@@ -195,23 +206,52 @@ function BillsEditor({
       {bills.length === 0 ? <Text style={styles.muted}>I didn&apos;t spot any regular bills. Add the ones you pay.</Text> : null}
       {bills.map((b, i) => {
         const on = kept[i] !== false;
+        const cleaned = newName.trim();
         return (
-          <PressableBox
-            key={`${b.name}-${i}`}
-            onPress={() => onToggle(i)}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: on }}
-            accessibilityLabel={`${b.name}, ${amountWithoutSign(b.amount)}, monthly on the ${ordinal(b.day)}`}
-            style={styles.billRow}
-          >
-            <View style={[styles.box, on && styles.boxOn]}>{on ? <Text style={styles.tick}>✓</Text> : null}</View>
-            <View style={styles.billText}>
-              <Text style={styles.billName}>{b.name}</Text>
-              <Text style={styles.billSub}>
-                {amountWithoutSign(b.amount)} · monthly on the {ordinal(b.day)}
-              </Text>
+          <View key={`${i}-${b.category}-${b.day}`}>
+            <View style={styles.billLine}>
+              <PressableBox
+                onPress={() => onToggle(i)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={`${b.name}, ${amountWithoutSign(b.amount)}, monthly on the ${ordinal(b.day)}`}
+                style={[styles.billRow, styles.billToggle]}
+              >
+                <View style={[styles.box, on && styles.boxOn]}>{on ? <Text style={styles.tick}>✓</Text> : null}</View>
+                <View style={styles.billText}>
+                  <Text style={styles.billName}>{b.name}</Text>
+                  <Text style={styles.billSub}>
+                    {amountWithoutSign(b.amount)} · monthly on the {ordinal(b.day)}
+                  </Text>
+                </View>
+              </PressableBox>
+              <PressableBox
+                onPress={() => {
+                  setRenaming(i);
+                  setNewName(b.name);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`Rename ${b.name}`}
+                style={styles.rename}
+              >
+                <Text style={styles.renameText}>Rename</Text>
+              </PressableBox>
             </View>
-          </PressableBox>
+            {renaming === i ? (
+              <View style={styles.renameForm}>
+                <TextInput value={newName} onChangeText={setNewName} accessibilityLabel="New bill name" style={styles.input} maxLength={80} autoFocus />
+                <Button
+                  label="Save name"
+                  variant="secondary"
+                  disabled={cleaned === ""}
+                  onPress={() => {
+                    onRename(i, cleaned);
+                    setRenaming(null);
+                  }}
+                />
+              </View>
+            ) : null}
+          </View>
         );
       })}
       {adding ? (
@@ -343,6 +383,11 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 16, gap: 10 },
   muted: { fontFamily: fonts.body, fontSize: 15, color: colors.barkSecondary },
   billRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52 },
+  billLine: { flexDirection: "row", alignItems: "center", gap: 8 },
+  billToggle: { flex: 1 },
+  rename: { minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: 6 },
+  renameText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.pine },
+  renameForm: { gap: 8, paddingLeft: 38, paddingBottom: 6 },
   box: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
   boxOn: { backgroundColor: colors.pine, borderColor: colors.pine },
   tick: { color: colors.white, fontFamily: fonts.bodySemiBold, fontSize: 15 },

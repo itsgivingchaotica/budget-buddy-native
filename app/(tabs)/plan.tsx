@@ -13,6 +13,8 @@ import { GoalsSection } from "@/components/plan/GoalsSection";
 import { colors, fonts, minTouch, radius } from "@/constants/Theme";
 import { toCents } from "@/utils/money";
 import { isoDay, shiftMonth } from "@/utils/plan";
+import { approvedLine } from "@/utils/planDraft";
+import { currentPlan } from "@/utils/planDraftApi";
 import {
   budgetMonth,
   listBills,
@@ -49,6 +51,7 @@ export default function PlanScreen() {
   const [bills, setBills] = useState<BillList | null>(null);
   const [goals, setGoals] = useState<Goal[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [approvedAt, setApprovedAt] = useState<string | null>(null); // C6: "Approved <date> · with your coach"
   const [refreshing, setRefreshing] = useState(false);
   const [budgetTarget, setBudgetTarget] = useState<{ slug: string; name: string; amount: number } | null>(null);
   const [billOpen, setBillOpen] = useState(false);
@@ -76,6 +79,10 @@ export default function PlanScreen() {
     } catch {
       setError(NETWORK_ERROR);
     }
+    // The header's approval date; the tab works without it.
+    currentPlan()
+      .then((c) => setApprovedAt(c.approved_at))
+      .catch(() => undefined);
   }, []);
 
   useFocusEffect(
@@ -119,7 +126,7 @@ export default function PlanScreen() {
             <Text style={styles.title} accessibilityRole="header">
               Your plan
             </Text>
-            <Text style={styles.subtitle}>Budgets, bills and goals</Text>
+            <Text style={styles.subtitle}>{approvedAt ? approvedLine(approvedAt, isoDay(new Date())) : "Budgets, bills and goals"}</Text>
           </View>
           <PressableBox onPress={() => router.push("/coach")} accessibilityRole="button" accessibilityLabel="Ask coach" style={styles.ask}>
             <Text style={styles.askText}>Ask coach</Text>

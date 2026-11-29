@@ -1,13 +1,13 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
-import { Button, Card, ErrorBox, Loading, NETWORK_ERROR } from "@/components/brand/ui";
-import { Mascot } from "@/components/brand/Mascot";
+import { ErrorBox, Loading, NETWORK_ERROR } from "@/components/brand/ui";
 import { AccountsStep } from "@/components/onboarding/AccountsStep";
 import { FollowUpsStep } from "@/components/onboarding/FollowUpsStep";
 import { InterviewStep } from "@/components/onboarding/InterviewStep";
 import { MerchantsStep } from "@/components/onboarding/MerchantsStep";
+import { PlanStep } from "@/components/onboarding/PlanStep";
 import { StepHeader } from "@/components/onboarding/StepHeader";
 import { colors, fonts } from "@/constants/Theme";
 import { apiError, listAccounts, type Account } from "@/utils/activityApi";
@@ -18,7 +18,7 @@ import { isoDay } from "@/utils/plan";
 /**
  * C5: onboarding (bb-server/docs/product/SPEC_ONBOARDING_PLAN.md §1–4, §8,
  * screens/Onboard-1…3): 1 accounts and import, 2 the coach's questions,
- * 3 a few uncertain merchants, 4 the draft plan (PL1/C6, not built yet).
+ * 3 a few uncertain merchants, 4 the coach's draft plan to adjust and approve (C6).
  * Progress is saved on the server after every answer, so it resumes.
  */
 export default function OnboardingScreen() {
@@ -30,6 +30,7 @@ export default function OnboardingScreen() {
   const [error, setError] = useState<string | null>(null);
   // ON2: the coach's follow-ups, once the five questions are answered (null: not shown).
   const [followUps, setFollowUps] = useState<FollowUp[] | null>(null);
+  const scroll = useRef<ScrollView>(null);
 
   // Reload on focus: coming back from the Activity import screen updates step 1.
   const load = useCallback(async () => {
@@ -93,7 +94,7 @@ export default function OnboardingScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <StepHeader
             step={stepNumber(step)}
             question={step === "interview" && state && !followUps ? { n: question + 1, of: state.questions.length } : undefined}
@@ -141,16 +142,7 @@ export default function OnboardingScreen() {
           {state && step === "merchants" ? <MerchantsStep busy={busy} onContinue={() => goTo("plan")} /> : null}
 
           {state && (step === "plan" || step === "done") ? (
-            <Card style={styles.plan}>
-              <Mascot size={110} />
-              <Text style={styles.planTitle} accessibilityRole="header">
-                Your answers are saved
-              </Text>
-              <Text style={styles.planBody}>
-                Next, your coach drafts a plan from your own numbers for you to approve. That step is coming soon; your answers will be used for it.
-              </Text>
-              <Button label="Go to Home" onPress={() => router.replace("/(tabs)")} />
-            </Card>
+            <PlanStep today={today} onHome={() => router.replace("/(tabs)")} onScrollTo={(y) => scroll.current?.scrollTo({ y: Math.max(0, y - 12), animated: true })} />
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -162,7 +154,4 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.birch },
   flex: { flex: 1 },
   content: { padding: 20, gap: 18, paddingBottom: 48 },
-  plan: { padding: 24, gap: 14, alignItems: "center" },
-  planTitle: { fontFamily: fonts.heading, fontSize: 24, color: colors.bark, textAlign: "center" },
-  planBody: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.barkSecondary, textAlign: "center" },
 });
