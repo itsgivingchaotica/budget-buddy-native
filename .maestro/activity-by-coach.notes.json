@@ -1,0 +1,54 @@
+{
+  "title": "Activity: by coach",
+  "state": "",
+  "summary": "Rows the coach categorized show \"by coach\"; the By coach filter lists them; tapping one opens Change category, which says how many other rows from that merchant will change before you save; Undo puts everything back.",
+  "steps": [
+    {
+      "shot": "01-by-coach-filter",
+      "screen": "Activity · By coach",
+      "did": "Opened Activity and tapped the By coach chip (after the divider, next to the account chips).",
+      "notice": "Only rows the coach categorized and nobody has reviewed are listed, each with \"by coach\". The chip shows as selected.",
+      "hood": "GET /api/v1/transactions?source=ai → TransactionsController#index: categorization_source ai, not in review (server #62).",
+      "spec": "Client #22; D-027 change 1"
+    },
+    {
+      "shot": "02-change-category-sheet",
+      "screen": "Change category",
+      "did": "Tapped \"{{BC_ROW_TEXT}}\".",
+      "notice": "The row summary with \"Categorized by your coach\"; {{BC_CURRENT}} is marked \"now\"; 1–2 alternatives and More…, as on Review.",
+      "hood": "GET /api/v1/transactions/:id/correction_preview → the current category and alternatives (Review's rule: your most used categories in the same direction, then Other).",
+      "spec": "Client #22 (owner, 2026-11-30)"
+    },
+    {
+      "shot": "03-also-updates-note",
+      "screen": "Change category",
+      "did": "Tapped {{BC_ALT}}.",
+      "notice": "Before saving: \"Also updates {{BC_N}} other rows from …\". Nothing has changed yet.",
+      "hood": "GET …/correction_preview?category=… → Categorization::Correction.preview: the merchant's other rows waiting for review or categorized by the coach, not yours, not rules or memory, not already in that category.",
+      "spec": "Client #22; owner choice 2026-11-30 (also the merchant's other by-coach rows)"
+    },
+    {
+      "shot": "04-saved-with-undo",
+      "screen": "Activity · By coach",
+      "did": "Tapped Save.",
+      "notice": "The toast says what changed, with Undo; the row lost its marker and left the By coach list.",
+      "hood": "PATCH /api/v1/transactions/:id → Categorization::Correction.apply: the row becomes yours, merchant memory learns it, the other rows follow; the correction is recorded for Undo.",
+      "spec": "Client #22; C2b/AI3"
+    },
+    {
+      "shot": "05-undone",
+      "screen": "Activity · By coach",
+      "did": "Tapped Undo.",
+      "notice": "The row is back with its marker and its old category; the other rows went back too.",
+      "hood": "POST /api/v1/category_corrections/:id/undo → Correction.undo: every changed row and the merchant rule restored.",
+      "spec": "C2b (Undo)"
+    }
+  ],
+  "observations": [],
+  "try": [
+    "On Activity, tap By coach: only rows the coach categorized show, each marked \"by coach\".",
+    "Tap one: Change category opens with its current category marked \"now\".",
+    "Pick another category: if other rows from that merchant will change, it says how many before you save.",
+    "Save, then Undo from the toast."
+  ]
+}

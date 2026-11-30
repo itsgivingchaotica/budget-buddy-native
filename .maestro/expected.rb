@@ -53,6 +53,20 @@ when "coach", "coach-no-plan"
   dining = Category.find_by!(slug: "dining-out")
   spent = SpendingAnalytics.summary(user, from: today.beginning_of_month, to: today, category: dining)[:total_spent]
   out.merge!("DINING_MONTH" => exact(spent))
+when "activity-by-coach"
+  # Client #22: the newest "by coach" row whose merchant has other "by coach"
+  # rows, so the sheet shows "Also updates N other rows from <merchant>".
+  coach_rows = user.transactions.joins(:account).merge(Account.active)
+                   .where(categorization_source: "ai", needs_review: false).order(posted_on: :desc, id: :desc).to_a
+  by_key = coach_rows.group_by { |t| Categorization::MerchantKey.for(t.normalized_description) }
+  with_siblings = coach_rows.select { |t| by_key[Categorization::MerchantKey.for(t.normalized_description)].size > 1 }
+  # A spending row reads most naturally in the walkthrough; any row will do otherwise.
+  row = with_siblings.find { |t| t.amount.negative? } || with_siblings.first or abort("no merchant with two by-coach rows")
+  current = row.category
+  alternative = Categorization::Review.alternatives_for(user, row).first or abort("no alternative category")
+  count = Categorization::Correction.preview(user:, transaction: row, category: alternative)
+  out.merge!("BC_ROW" => Regexp.escape(row.description), "BC_ROW_TEXT" => row.description, "BC_CURRENT" => current.name, "BC_ALT" => alternative.name,
+             "BC_N" => count.to_s, "BC_MERCHANT" => Regexp.escape(row.description))
 else
   abort("unknown flow #{flow.inspect}")
 end
