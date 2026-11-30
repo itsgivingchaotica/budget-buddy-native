@@ -1,0 +1,53 @@
+# QA1/#22: the "by coach" marker, filter and Change category sheet (owner,
+# 2026-11-30). The row, its category, the alternative and N come from the
+# server for this run (expected.rb: the newest by-coach row whose merchant has
+# other by-coach rows).
+appId: app.budgetbuddy.mvp.dev
+name: activity-by-coach
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Home, tab.*"
+    timeout: 60000
+- tapOn: "Activity, tab, 3 of 4"
+- extendedWaitUntil:
+    visible: "By coach"
+    timeout: 15000
+- tapOn: "By coach"
+- extendedWaitUntil:
+    visible: "${BC_ROW}, .*categorized by your coach"
+    timeout: 15000
+- takeScreenshot: 01-by-coach-filter
+
+- tapOn: "${BC_ROW}, .*categorized by your coach"
+- extendedWaitUntil:
+    visible: "${BC_CURRENT} · now"
+    timeout: 10000
+- assertVisible: "Change category"
+# The summary is one VoiceOver element: "<merchant>, <date>, <amount>. Categorized by your coach."
+- assertVisible: "${BC_ROW}, .*Categorized by your coach\\."
+- takeScreenshot: 02-change-category-sheet
+
+# The sheet's chip, not a category chip in the list behind it.
+- tapOn:
+    text: "${BC_ALT}"
+    below: "${BC_ROW}, .*Categorized by your coach\\."
+- extendedWaitUntil:
+    visible: "Also updates ${BC_N} other rows? from ${BC_MERCHANT}"
+    timeout: 10000
+- takeScreenshot: 03-also-updates-note
+
+- tapOn: "Save: ${BC_ALT}"
+- extendedWaitUntil:
+    visible: "Changed to ${BC_ALT}.*"
+    timeout: 10000
+- assertNotVisible: "${BC_ROW}, .*categorized by your coach"
+- takeScreenshot: 04-saved-with-undo
+
+- tapOn: "Undo"
+- extendedWaitUntil:
+    visible: "${BC_ROW}, .*categorized by your coach"
+    timeout: 10000
+- takeScreenshot: 05-undone

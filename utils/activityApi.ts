@@ -67,6 +67,8 @@ export async function listTransactions(params: {
   account_id?: number;
   import_id?: number;
   needs_review?: boolean;
+  /** "ai": rows the coach categorized that the user hasn't reviewed or corrected (client #22). */
+  source?: "ai";
   page?: number;
   per_page?: number;
 }): Promise<TransactionPage> {
@@ -197,3 +199,23 @@ export async function rejectTransfer(id: number): Promise<TransferPair> {
 export async function undoTransfer(id: number): Promise<TransferPair> {
   return (await api.delete(`/transfer_links/${id}`)).data;
 }
+
+// --- client #22 ("by coach" marker, filter and Change category sheet) -----
+
+export type CorrectionPreview = {
+  merchant: string;
+  current: CategoryRef | null;
+  alternatives: CategoryRef[];
+  /** Only when a category was asked about: the slug and how many other rows it would change. */
+  category?: string;
+  also_updates?: number;
+};
+
+/** The sheet's options (no category), or the count for one pick. Changes nothing. */
+export async function correctionPreview(transactionId: number, slug?: string): Promise<CorrectionPreview> {
+  const { data } = await api.get<CorrectionPreview>(`/transactions/${transactionId}/correction_preview`, {
+    params: slug ? { category: slug } : {},
+  });
+  return data;
+}
+

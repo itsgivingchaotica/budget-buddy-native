@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { ErrorBox, Loading, NETWORK_ERROR, PressableBox } from "@/components/brand/ui";
+import { UndoToast } from "@/components/brand/UndoToast";
 import { NoPlanCard } from "@/components/home/HomeCards";
 import { BillSheet } from "@/components/plan/BillSheet";
 import { BillsSection } from "@/components/plan/BillsSection";
@@ -234,26 +235,6 @@ export default function PlanScreen() {
   );
 }
 
-export const UNDO_MS = 5000;
-
-/** "Set aside for Car fund · Undo", for 5 seconds (SCREENS_PLAN §5). */
-export function UndoToast({ message, onUndo, onDone }: { message: string; onUndo: () => void; onDone: () => void }) {
-  const opacity = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.timing(opacity, { toValue: 1, duration: 150, useNativeDriver: true }).start();
-    const timer = setTimeout(onDone, UNDO_MS);
-    return () => clearTimeout(timer);
-  }, [opacity, onDone]);
-  return (
-    <Animated.View style={[styles.toast, { opacity }]} accessibilityLiveRegion="polite">
-      <Text style={styles.toastText}>{message}</Text>
-      <PressableBox onPress={onUndo} accessibilityRole="button" accessibilityLabel="Undo" style={styles.undo}>
-        <Text style={styles.undoText}>Undo</Text>
-      </PressableBox>
-    </Animated.View>
-  );
-}
-
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.birch },
   content: { padding: 20, gap: 16, paddingBottom: 100 },
@@ -268,8 +249,4 @@ const styles = StyleSheet.create({
   segmentActive: { backgroundColor: colors.pine },
   segmentText: { fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.bark },
   segmentTextActive: { color: colors.white, fontFamily: fonts.bodySemiBold },
-  toast: { position: "absolute", left: 16, right: 16, bottom: 16, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.bark, borderRadius: radius.card, paddingLeft: 16 },
-  toastText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.white },
-  undo: { minHeight: minTouch + 8, paddingHorizontal: 18, justifyContent: "center" },
-  undoText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.fern },
 });
