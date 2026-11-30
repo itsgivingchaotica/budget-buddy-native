@@ -44,6 +44,8 @@ body:
         - label: CI green
         - label: Understanding check answered by the owner
         - label: ARCHITECTURE.md and PROGRESS.md updated
+        - label: "Screens changed: simulator run passed (Builder, report path) (D-037)"
+        - label: "Screens changed: walkthrough reviewed (owner)"
   - type: input
     id: depends
     attributes:

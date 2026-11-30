@@ -1,0 +1,13 @@
+# QA1: is the test user still signed in? bin/e2e runs this before resetting
+# anything. If the Welcome screen shows instead, the run stops and asks the owner
+# to sign in again (Kinde sign-in is email code only; flows never sign in).
+appId: app.budgetbuddy.mvp.dev
+name: signed-in check
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Home, tab.*|Sign in"
+    timeout: 60000
+- assertNotVisible: "Sign in"
