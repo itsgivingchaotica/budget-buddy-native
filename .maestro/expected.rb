@@ -47,6 +47,12 @@ when "plan"
   debt = GoalCalculator.for(user.goals.find_by!(name: "Pay off the card")).call
   out.merge!("DEBT_LEFT" => up(debt[:balance]), "DEBT_INTEREST" => exact(debt[:interest_this_month]),
              "DEBT_PAYOFF" => Date.parse("#{debt.dig(:payoff, :payoff_month)}-01").strftime("%b %Y"))
+when "coach", "coach-no-plan"
+  # C4: the dining-out starter must quote this month's Dining Out total exactly
+  # (the coach's figure check only lets tool values through).
+  dining = Category.find_by!(slug: "dining-out")
+  spent = SpendingAnalytics.summary(user, from: today.beginning_of_month, to: today, category: dining)[:total_spent]
+  out.merge!("DINING_MONTH" => exact(spent))
 else
   abort("unknown flow #{flow.inspect}")
 end

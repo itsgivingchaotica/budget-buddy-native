@@ -1,0 +1,27 @@
+{
+  "title": "Coach without a plan",
+  "state": "no_plan",
+  "summary": "With no budgets yet, a budget question gets an answer that says so and a Make a plan link that opens the plan flow.",
+  "steps": [
+    {
+      "shot": "01-no-plan-answer",
+      "screen": "Coach · no plan",
+      "did": "Opened Coach and asked \"Am I over budget anywhere this month?\".",
+      "notice": "The coach says there's no plan yet, and a Make a plan link sits under that answer only.",
+      "hood": "get_budget_vs_actual → SpendingAnalytics.budget_vs_actual returns plan_exists: false → Coach::Conversation adds actions: [\"make_plan\"] (code decides, not Claude; server #54) → the app shows the link.",
+      "spec": "SPEC_COACH_QA §7 (actions), §8 (no plan yet)"
+    },
+    {
+      "shot": "02-plan-flow-opens",
+      "screen": "Onboarding",
+      "did": "Tapped Make a plan.",
+      "notice": "The plan flow opens, the same place as Home's \"Make a plan\" card.",
+      "hood": "router.push(\"/onboarding\"): the onboarding interview (ON1) and the coach's plan draft (PL1).",
+      "spec": "SPEC_COACH_QA §8; SPEC_ONBOARDING_PLAN"
+    }
+  ],
+  "try": [
+    "With no plan yet, ask the coach \"Am I over budget anywhere?\": the answer says there's no plan and shows Make a plan.",
+    "Tap Make a plan: the plan interview opens."
+  ]
+}

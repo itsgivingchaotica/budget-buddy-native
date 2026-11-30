@@ -1,0 +1,27 @@
+# QA1/C4: no plan yet (SPEC_COACH_QA §7–§8, server #54). On
+# demo:home_state[no_plan], a budget question makes the server add the
+# "make_plan" action, and the app shows Make a plan, which opens onboarding.
+appId: app.budgetbuddy.mvp.dev
+name: coach-no-plan
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Home, tab.*"
+    timeout: 60000
+- tapOn: "Coach, tab, 4 of 4"
+- extendedWaitUntil:
+    visible: "Ask me about your money"
+    timeout: 10000
+- tapOn: "Ask about your money"
+- inputText: "Am I over budget anywhere this month?"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Make a plan"
+    timeout: 60000
+- takeScreenshot: 01-no-plan-answer
+
+- tapOn: "Make a plan"
+- waitForAnimationToEnd
+- takeScreenshot: 02-plan-flow-opens

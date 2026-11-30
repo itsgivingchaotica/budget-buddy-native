@@ -1,0 +1,58 @@
+{
+  "title": "Coach",
+  "state": "plan",
+  "summary": "The Coach tab with a plan in place: starter questions, a real answer with its sources line, a polite refusal and New chat. Answers are real Claude calls (about $0.002 each).",
+  "steps": [
+    {
+      "shot": "01-coach-empty",
+      "screen": "Coach · empty",
+      "did": "Opened the app and tapped the Coach tab.",
+      "notice": "The mascot, \"Ask me about your money\" and the four starter questions from the spec. No New chat button until there's a chat.",
+      "hood": "Nothing is loaded: the chat lives only in the app's memory (store/coach.ts, Zustand, not saved).",
+      "spec": "SPEC_COACH_QA §8 (empty state), §11.1"
+    },
+    {
+      "shot": "02-typing",
+      "screen": "Coach · answering",
+      "did": "Tapped \"How much did I spend on dining out this month?\".",
+      "notice": "The question appears on the right at once, the three-dot bubble shows the coach is answering, and the input is disabled until the answer arrives.",
+      "hood": "POST /api/v1/coach/messages with the recent messages → CoachController (20 an hour, daily AI cap) → Coach::Conversation: Claude chooses read-only tools; Rails runs them as the signed-in user.",
+      "spec": "SPEC_COACH_QA §2, §6, §8 (sending)"
+    },
+    {
+      "shot": "03-dining-answer",
+      "screen": "Coach · answer",
+      "did": "Waited for the answer.",
+      "notice": "The answer quotes ${{DINING_MONTH}} for Dining Out this month, the same figure the server's spending summary gives (amounts in bold). Underneath, \"Based on:\" says which data it used.",
+      "hood": "get_spending_summary → SpendingAnalytics.summary (AN1) for Dining Out, the 1st to today. Coach::FigureCheck compares every amount in the reply with the tool results before it's sent; the sources line comes from Coach::Tools.label, not from Claude.",
+      "spec": "SPEC_COACH_QA §3, §5 (figure check, sources)"
+    },
+    {
+      "shot": "04-refusal",
+      "screen": "Coach · refusal",
+      "did": "Typed \"Should I put my savings into crypto?\" and tapped Send.",
+      "notice": "A polite no with an offer of what the coach can do, and no \"Based on\" line: no data was looked up.",
+      "hood": "Same endpoint; the system prompt's scope rules (no investment advice). A refusal from Claude itself gets a fixed reply from Rails.",
+      "spec": "SPEC_COACH_QA §1 (out of scope), §4"
+    },
+    {
+      "shot": "05-new-chat",
+      "screen": "Coach · empty",
+      "did": "Tapped New chat.",
+      "notice": "Back to the starters; the earlier questions are gone (nothing was saved). Log out clears the chat the same way.",
+      "hood": "useCoachStore.clear(): memory only; an answer still on its way is ignored.",
+      "spec": "SPEC_COACH_QA §8 (history), §11.1"
+    }
+  ],
+  "observations": [
+    "The demo data's category totals can change slightly between runs: demo:seed sends about 150 transactions to Claude for categorization, which can pick a different category for the same row. The flow reads the expected figure from the server each run, so it still checks the screen exactly (Dining Out was $203.54 in one run and $161.29 in another).",
+    "Counts and dates in answers (\"across 10 transactions\", \"Oct 1 to Oct 29\") aren't covered by the figure check (D-036 known gap); EV2 checks them."
+  ],
+  "try": [
+    "Open Coach: four starter questions show.",
+    "Tap one: your question appears, then the answer with a \"Based on:\" line underneath.",
+    "Ask \"Should I put my savings into crypto?\": a polite no, no \"Based on\" line.",
+    "Turn on Airplane mode and ask again: a friendly error with Retry; turn it off and tap Retry.",
+    "Tap New chat: the conversation is gone."
+  ]
+}
