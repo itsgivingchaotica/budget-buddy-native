@@ -1,0 +1,44 @@
+# QA1/C4: the Coach tab (SPEC_COACH_QA §8) on demo:home_state[plan], with real
+# Claude answers. The wording varies, so the flow checks what code decides: the
+# starters, the typing indicator, the sources line, one exact figure (the
+# figure check only lets tool values through), a refusal without sources, and
+# New chat. EV2 (coach Q&A eval) checks the answers themselves.
+appId: app.budgetbuddy.mvp.dev
+name: coach
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Your week"
+    timeout: 60000
+- tapOn: "Coach, tab, 4 of 4"
+- extendedWaitUntil:
+    visible: "Ask me about your money"
+    timeout: 10000
+- assertVisible: "How much did I spend on dining out this month?"
+- assertVisible: "How's my car fund going?"
+- takeScreenshot: 01-coach-empty
+
+- tapOn: "How much did I spend on dining out this month?"
+- assertVisible: "The coach is answering"
+- takeScreenshot: 02-typing
+- extendedWaitUntil:
+    visible: "Based on: .*"
+    timeout: 60000
+- assertVisible: "Coach: .*\\$${DINING_MONTH}.*"
+- assertNotVisible: "Make a plan"
+- takeScreenshot: 03-dining-answer
+
+- tapOn: "Ask about your money"
+- inputText: "Should I put my savings into crypto?"
+- tapOn: "Send"
+- extendedWaitUntil:
+    notVisible: "The coach is answering"
+    timeout: 60000
+- assertVisible: "You: Should I put my savings into crypto\\?"
+- takeScreenshot: 04-refusal
+
+- tapOn: "New chat"
+- assertVisible: "Ask me about your money"
+- takeScreenshot: 05-new-chat

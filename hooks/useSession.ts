@@ -4,6 +4,7 @@ import { client } from "@/utils/KindeConfig";
 import services from "@/utils/services";
 import { logout } from "@/utils/session";
 import { useBudgetStore } from "@/store/budget";
+import { useCoachStore } from "@/store/coach";
 
 /**
  * LG1 (new tab layout): what the legacy Budget tab and its Header did on
@@ -39,7 +40,10 @@ export function useLogout() {
   return () =>
     logout({
       kindeLogout: () => client.logout(),
-      clearStore: clearUser,
+      clearStore: () => {
+        clearUser();
+        useCoachStore.getState().clear(); // C4: the chat is never kept after log out (SPEC_COACH_QA §8)
+      },
       clearStorage: async () => {
         await useBudgetStore.persist.clearStorage();
         await services.clearAllData();
