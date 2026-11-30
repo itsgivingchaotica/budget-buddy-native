@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# QA1 (simulator tests and walkthrough reports), D-037: runs Maestro flows on the
+# iOS Simulator against demo data and writes a walkthrough report.
+#
+#   bin/e2e [--task C4] home plan        # one run, one REPORT.html for all flows
+#
+# Before each run: the simulator (iPhone 16 by default, E2E_SIMULATOR to change)
+# is booted with the development build installed, Rails is running
+# (bin/rails server -b 0.0.0.0) and Metro is running (npx expo start). The test
+# user's email is read from .env.local (E2E_USER_EMAIL, gitignored) and only
+# passed to the server's demo tasks; it never reaches Maestro, the logs or the
+# report. If the app isn't signed in, the run stops before touching any data.
+#
+# For each run: demo:reset + demo:seed for the test user; then per flow its demo
+# state (.maestro/<flow>.notes.json "state"), the expected figures from the
+# server (.maestro/expected.rb), a screen recording and the Maestro flow.
+# Output: test-runs/<date>-<task>[-n]/ (gitignored).
+set -uo pipefail
+
+cd "$(dirname "$0")/.." || exit 1
+CLIENT=$PWD
+SERVER=$CLIENT/../bb-server
+TASK=QA1
+FLOWS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --task) TASK=${2:?--task needs an ID}; shift 2 ;;
+    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
+    *) FLOWS+=("$1"); shift ;;
+  esac
+done
+
+fail() { echo "e2e: $*" >&2; exit "${2:-1}"; }
+[ ${#FLOWS[@]} -gt 0 ] || fail "usage: bin/e2e [--task ID] <flow> [<flow>...]" 2
+for f in "${FLOWS[@]}"; do
+  [ -f ".maestro/$f.yaml" ] && [ -f ".maestro/$f.notes.json" ] || fail "no flow .maestro/$f.yaml (with $f.notes.json)" 2
+done
+
+SIM_NAME=${E2E_SIMULATOR:-iPhone 16}
+export JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home}
+export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
+command -v maestro >/dev/null || fail "Maestro isn't installed (see .maestro/README.md)"
+command -v ffmpeg >/dev/null || fail "ffmpeg isn't installed (brew install ffmpeg)"
+
+E2E_USER_EMAIL=$(grep -m1 '^E2E_USER_EMAIL=' .env.local 2>/dev/null | cut -d= -f2-)
+[ -n "$E2E_USER_EMAIL" ] || fail "E2E_USER_EMAIL is missing from .env.local"
+UDID=$(xcrun simctl list devices booted | grep -F "    $SIM_NAME (" | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | head -1)
+[ -n "$UDID" ] || fail "boot the $SIM_NAME simulator first (open -a Simulator)"
+curl -fsS -o /dev/null --max-time 5 http://localhost:3000/up || fail "Rails isn't running: cd ../bb-server && bin/rails server -b 0.0.0.0"
+curl -fsS --max-time 5 http://localhost:8081/status 2>/dev/null | grep -q running || fail "Metro isn't running: npx expo start"
+
+RUN=test-runs/$(date +%F)-$TASK
+n=2; base=$RUN
+while [ -e "$RUN" ]; do RUN=$base-$n; n=$((n + 1)); done
+mkdir -p "$RUN"
+LOG=$RUN/run.log
+echo "e2e: run folder $RUN"
+
+# 1. Signed in? (never sign in from a flow; stop and ask instead)
+if ! maestro --device "$UDID" test .maestro/_signed-in.yaml --test-output-dir "$RUN/maestro/_signed-in" >>"$LOG" 2>&1; then
+  fail "the app isn't signed in. Sign in on the simulator as the test user, then run bin/e2e again. Nothing was reset." 3
+fi
+
+server() { (cd "$SERVER" && USER_EMAIL="$E2E_USER_EMAIL" E2E_USER_EMAIL="$E2E_USER_EMAIL" "$@"); }
+
+# 2. Fresh demo data for the test user (development only, demo accounts only: Demo::Account).
+echo "e2e: demo:reset + demo:seed"
+server bin/rails demo:reset >>"$LOG" 2>&1 || fail "demo:reset refused or failed (see $LOG)"
+server bin/rails demo:seed >>"$LOG" 2>&1 || fail "demo:seed refused or failed (see $LOG)"
+RESET_AT=$(date "+%Y-%m-%d %H:%M:%S %Z")
+
+SIM_RUNTIME=$(xcrun simctl list devices booted | awk -v id="$UDID" '/^-- /{rt=$0} index($0, id){print rt; exit}' | sed -E 's/^-- (.*) --$/\1/')
+{
+  echo "TASK=$TASK"
+  echo "BRANCH=$(git rev-parse --abbrev-ref HEAD)"
+  echo "COMMIT=$(git rev-parse --short HEAD)$(git diff --quiet HEAD -- . ':!test-runs' || echo ' (with uncommitted changes)')"
+  echo "SIMULATOR=$SIM_NAME"
+  echo "RUNTIME=$SIM_RUNTIME"
+  echo "RESET_AT=$RESET_AT"
+  echo "FLOWS=${FLOWS[*]}"
+} >"$RUN/meta.env"
+
+overall=0
+for FLOW in "${FLOWS[@]}"; do
+  STATE=$(node -e 'console.log(require(process.argv[1]).state || "")' "$CLIENT/.maestro/$FLOW.notes.json")
+  echo "e2e: $FLOW (demo state: ${STATE:-none})"
+  if [ -n "$STATE" ]; then
+    server bin/rails "demo:home_state[$STATE]" >>"$LOG" 2>&1 || fail "demo:home_state[$STATE] failed (see $LOG)"
+  fi
+  server bin/rails runner "$CLIENT/.maestro/expected.rb" "$FLOW" >"$RUN/$FLOW.expected.env" 2>>"$LOG" \
+    || fail "couldn't read the expected figures for $FLOW (see $LOG)"
+  ENV_ARGS=()
+  while IFS= read -r line; do [ -n "$line" ] && ENV_ARGS+=(-e "$line"); done <"$RUN/$FLOW.expected.env"
+
+  xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$RUN/$FLOW.raw.mp4" >>"$LOG" 2>&1 &
+  REC=$!
+  sleep 2
+  maestro --device "$UDID" test ".maestro/$FLOW.yaml" "${ENV_ARGS[@]}" --test-output-dir "$RUN/maestro/$FLOW" >"$RUN/$FLOW.log" 2>&1
+  status=$?
+  sleep 1
+  kill -INT "$REC" 2>/dev/null; wait "$REC" 2>/dev/null
+  echo "$status" >"$RUN/$FLOW.status"
+  [ "$status" -eq 0 ] && echo "e2e: $FLOW passed" || { echo "e2e: $FLOW FAILED (see $RUN/$FLOW.log)"; overall=1; }
+
+  # Small enough to keep locally (H.264, half size, ~10 MB at most); the raw file goes.
+  if [ -s "$RUN/$FLOW.raw.mp4" ]; then
+    ffmpeg -y -loglevel error -i "$RUN/$FLOW.raw.mp4" -vf "scale=trunc(iw/4)*2:-2" -c:v libx264 -preset veryfast -crf 28 \
+      -movflags +faststart -an "$RUN/$FLOW.mp4" >>"$LOG" 2>&1 && rm -f -- "$RUN/$FLOW.raw.mp4"
+  fi
+done
+
+node scripts/e2e-report.mjs "$RUN" || fail "couldn't write the report"
+echo "e2e: report $CLIENT/$RUN/REPORT.html"
+exit $overall

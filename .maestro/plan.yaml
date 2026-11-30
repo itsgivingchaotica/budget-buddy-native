@@ -1,0 +1,54 @@
+# QA1: the Plan tab (C8) on demo:home_state[plan]: budgets (one over), changing a
+# budget, bills and goals. Figures come from expected.rb for this run.
+appId: app.budgetbuddy.mvp.dev
+name: plan
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Your week"
+    timeout: 60000
+- tapOn: "Plan, tab, 2 of 4"
+- extendedWaitUntil:
+    visible: "Everyday budgets · ${MONTH}"
+    timeout: 10000
+- assertVisible: "Dining Out, \\$${DINING_BUDGET} a month, .*\\$${DINING_OVER} over. Change budget"
+- takeScreenshot: 01-budgets
+
+- tapOn: "Dining Out, .*Change budget"
+- waitForAnimationToEnd
+- assertVisible: "Dining Out budget"
+- assertVisible: "Save \\$${DINING_BUDGET} a month"
+- takeScreenshot: 02-change-budget-sheet
+
+- tapOn: "Increase by \\$10"
+- assertVisible: "About per week, \\$${DINING_WEEKLY_NEW}"
+- assertVisible: "Save \\$${DINING_BUDGET_NEW} a month"
+- takeScreenshot: 03-plus-ten
+
+- tapOn: "Save \\$${DINING_BUDGET_NEW} a month"
+- extendedWaitUntil:
+    visible: "Dining Out, \\$${DINING_BUDGET_NEW} a month, .*Change budget"
+    timeout: 10000
+- takeScreenshot: 04-budget-saved
+
+- tapOn: "Bills"
+- waitForAnimationToEnd
+- assertVisible: "Bills each month"
+- assertVisible: "Rent, \\$1,200, Monthly · 2nd, .*"
+- takeScreenshot: 05-bills
+
+- tapOn: "Goals"
+- waitForAnimationToEnd
+- assertVisible: "\\$${CAR_SAVED} of \\$${CAR_TARGET}"
+- assertVisible: "Set aside \\$${CAR_WEEKLY} a week to get there on time."
+- takeScreenshot: 06-goals
+
+- scrollUntilVisible:
+    element: "Paid off in .*"
+    direction: DOWN
+- waitForAnimationToEnd
+- assertVisible: "\\$${DEBT_LEFT} left to pay"
+- assertVisible: "Paid off in ${DEBT_PAYOFF} at \\$120 a month · \\$${DEBT_INTEREST} interest this month"
+- takeScreenshot: 07-debt-goal

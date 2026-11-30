@@ -1,0 +1,68 @@
+{
+  "title": "Plan",
+  "state": "plan",
+  "summary": "The Plan tab on demo data: budgets with one over, raising a budget by $10, bills, and goals including a debt.",
+  "steps": [
+    {
+      "shot": "01-budgets",
+      "screen": "Plan · Budgets",
+      "did": "Opened the app and tapped the Plan tab (state plan).",
+      "notice": "Dining Out shows ${{DINING_BUDGET}} a month and ${{DINING_OVER}} over: the overage is rounded up, so it never looks smaller than it is.",
+      "hood": "GET /api/v1/analytics/budget_vs_actual → SpendingAnalytics.budget_vs_actual (AN2): budget in effect on the 1st, spent this month (refunds netted, transfers left out), status under / near / over.",
+      "spec": "SCREENS_PLAN §3; D-028"
+    },
+    {
+      "shot": "02-change-budget-sheet",
+      "screen": "Change budget",
+      "did": "Tapped the Dining Out row.",
+      "notice": "The sheet gives context before you change anything: what you've spent this month and your 3-month average, both from the server.",
+      "hood": "GET /api/v1/category_budgets/dining-out/context → SpendingAnalytics.category_context: spent this month, mean of the last up to 3 covered months, weekly equivalent.",
+      "spec": "SCREENS_PLAN §3.1"
+    },
+    {
+      "shot": "03-plus-ten",
+      "screen": "Change budget",
+      "did": "Tapped + $10.",
+      "notice": "The weekly line updates to about ${{DINING_WEEKLY_NEW}} a week for ${{DINING_BUDGET_NEW}} a month (× 12 ÷ 52, rounded down).",
+      "hood": "GET …/context?amount={{DINING_BUDGET_NEW}} → category_context(amount:) → weekly_equivalent; the app does no maths.",
+      "spec": "SCREENS_PLAN §3.1"
+    },
+    {
+      "shot": "04-budget-saved",
+      "screen": "Plan · Budgets",
+      "did": "Tapped Save ${{DINING_BUDGET_NEW}} a month.",
+      "notice": "Dining Out now shows ${{DINING_BUDGET_NEW}} a month. The change applies to all of {{MONTH}}, including this week's Left to spend on Home.",
+      "hood": "PUT /api/v1/category_budgets/dining-out → CategoryBudgetsController#update → CategoryBudget for this month (DM-3); the list reloads from budget_vs_actual.",
+      "spec": "SCREENS_PLAN §3.1; DM-3"
+    },
+    {
+      "shot": "05-bills",
+      "screen": "Plan · Bills",
+      "did": "Tapped Bills.",
+      "notice": "Each bill with its schedule and next due or paid date; the monthly total adds up the bills.",
+      "hood": "GET /api/v1/obligations → ObligationsController#index → RecurrenceSchedule (OB1) for next due dates; Bills.monthly_total (each schedule converted to a monthly amount) for the total.",
+      "spec": "SCREENS_PLAN §4"
+    },
+    {
+      "shot": "06-goals",
+      "screen": "Plan · Goals",
+      "did": "Tapped Goals.",
+      "notice": "Car fund: ${{CAR_SAVED}} of ${{CAR_TARGET}} ({{CAR_PERCENT}}%), and ${{CAR_WEEKLY}} a week to get there on time, rounded up so a goal never looks closer than it is.",
+      "hood": "GET /api/v1/goals → GoalCalculator (G2): saved, percent, weeks left to the target date, needed per week, milestones.",
+      "spec": "SCREENS_PLAN §5; G2"
+    },
+    {
+      "shot": "07-debt-goal",
+      "screen": "Plan · Goals (debt)",
+      "did": "Scrolled down to Pay off the card.",
+      "notice": "${{DEBT_LEFT}} left to pay, paid off in {{DEBT_PAYOFF}} at $120 a month, with ${{DEBT_INTEREST}} interest this month. APR (annual percentage rate) is the yearly interest rate; each month's interest is the balance × APR ÷ 12.",
+      "hood": "Same GET /api/v1/goals → DebtCalculator (G2): month-by-month payoff simulation, interest this month, a 'pay $50 more' what-if.",
+      "spec": "SCREENS_PLAN §5; G2"
+    }
+  ],
+  "try": [
+    "Open Plan: Budgets lists each everyday budget; one shows over.",
+    "Tap that row, tap + $10 and watch the weekly line change; tap Save.",
+    "Tap Bills, then Goals; scroll to the debt goal and read its payoff month."
+  ]
+}

@@ -1,0 +1,13 @@
+# QA1 (simulator tests and walkthrough reports): checks that Maestro can drive
+# the SDK 54 development build. It launches the app without clearing its state
+# (the test user's sign-in must survive), waits for the Welcome screen or the
+# tab bar, and takes a screenshot.
+appId: app.budgetbuddy.mvp.dev
+name: smoke
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "Sign in|Home"
+    timeout: 60000
+- takeScreenshot: 01-launched

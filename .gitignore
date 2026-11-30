@@ -24,3 +24,6 @@ expo-env.d.ts
 # @end expo-cli
 # Generated native project (expo prebuild); regenerate, do not edit
 /ios
+
+# QA1 simulator runs: screenshots, videos and REPORT.html stay local
+/test-runs

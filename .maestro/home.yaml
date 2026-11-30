@@ -1,0 +1,32 @@
+# QA1: Home (C3) on demo:home_state[normal]. Every figure is checked against the
+# server's own value for this run (expected.rb, passed in by bin/e2e as ${…}).
+# Screenshots are numbered; the report's step cards come from home.notes.json.
+appId: app.budgetbuddy.mvp.dev
+name: home
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Your week"
+    timeout: 60000
+- assertVisible: "\\$${LEFT} left. Show details"
+- takeScreenshot: 01-home
+
+- tapOn: ".* left. Show details"
+- waitForAnimationToEnd
+- assertVisible: "Week total, \\$${WEEK_SPENT} of \\$${WEEK_ALLOWANCE} · \\$${WEEK_LEFT} left"
+- takeScreenshot: 02-left-to-spend-details
+
+- tapOn: "Done"
+- waitForAnimationToEnd
+- tapOn: "Streaming, \\$15.99: mark paid"
+- extendedWaitUntil:
+    visible: "Streaming, \\$15.99: paid. Mark unpaid"
+    timeout: 10000
+- takeScreenshot: 03-bill-marked-paid
+
+- tapOn: "Month"
+- waitForAnimationToEnd
+- assertVisible: "Everyday budgets · ${MONTH}"
+- takeScreenshot: 04-month-opens-plan

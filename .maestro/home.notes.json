@@ -1,0 +1,49 @@
+{
+  "title": "Home",
+  "state": "normal",
+  "summary": "The week at a glance on demo data: Left to spend, its details, marking a bill paid, and the Month link into Plan.",
+  "steps": [
+    {
+      "shot": "01-home",
+      "screen": "Home",
+      "did": "Opened the app, already signed in as the test user (demo data, state normal).",
+      "notice": "Left to spend shows ${{LEFT}} of ${{ALLOWANCE}}: the server's ${{WEEK_LEFT}} rounded down, so you never see more than you have.",
+      "hood": "GET /api/v1/outlook/week → OutlookController → WeeklyOutlook (W1) → SpendingAnalytics (AN1): this week's everyday spending against the weekly share of the monthly budgets.",
+      "spec": "SPEC_LEFT_TO_SPEND §5 (rounding)"
+    },
+    {
+      "shot": "02-left-to-spend-details",
+      "screen": "Left to spend details",
+      "did": "Tapped the Left to spend figure.",
+      "notice": "The exact figures: ${{WEEK_SPENT}} spent of ${{WEEK_ALLOWANCE}}, so ${{WEEK_LEFT}} left. The per-category lines add up to the week total.",
+      "hood": "Same response as step 1 (no second request): WeeklyOutlook's per-category allowance, spent and left, with its assumptions.",
+      "spec": "SPEC_LEFT_TO_SPEND §3–§4"
+    },
+    {
+      "shot": "03-bill-marked-paid",
+      "screen": "Home · bills",
+      "did": "Closed the details and tapped the circle next to Streaming ($15.99).",
+      "notice": "Streaming turns to Paid with a tick; Left to spend doesn't change, because bills aren't everyday spending.",
+      "hood": "POST /api/v1/obligations/:id/payments → ObligationsController#pay → ObligationPayment for this due date (OB1); Home reloads the outlook.",
+      "spec": "SPEC_LEFT_TO_SPEND §6 (bills listed separately)"
+    },
+    {
+      "shot": "04-month-opens-plan",
+      "screen": "Plan · Budgets",
+      "did": "Tapped Month on the Left to spend card.",
+      "notice": "It opens Plan → Budgets for {{MONTH}}: the monthly view of the same budgets.",
+      "hood": "GET /api/v1/analytics/budget_vs_actual → SpendingAnalytics.budget_vs_actual (AN2): each budget in effect on the 1st, spent so far, left or over.",
+      "spec": "SCREENS_PLAN §3"
+    }
+  ],
+  "observations": [
+    "VoiceOver reads the Left to spend button as one label (\"${{LEFT}} left. Show details\"), so \"of ${{ALLOWANCE}} for the week\" isn't read out on Home. The details sheet reads the full figures. Candidate small fix: add the allowance to the button's label.",
+    "The details sheet's assumption line writes the date as 2026-11-29 (\"imported through 2026-11-29\"); the rest of the app writes \"Sun, Nov 29\"."
+  ],
+  "try": [
+    "Open the app: Home shows Left to spend rounded down (check the details sheet for the exact figure).",
+    "Tap the figure: the details list each everyday category; tap Done.",
+    "Tap the circle next to a bill due this week: it shows Paid; tap again to undo.",
+    "Tap Month: Plan opens on Budgets for this month."
+  ]
+}
