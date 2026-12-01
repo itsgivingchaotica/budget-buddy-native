@@ -36,7 +36,8 @@ name: plan
 - tapOn: "Bills"
 - waitForAnimationToEnd
 - assertVisible: "Bills each month"
-- assertVisible: "Rent, \\$1,200, Monthly · 2nd, .*"
+# The demo Rent is due 3 days from today, so its day comes from the server each run (expected.rb RENT_DAY).
+- assertVisible: "Rent, \\$1,200, Monthly · ${RENT_DAY}, .*"
 - takeScreenshot: 05-bills
 
 - tapOn: "Goals"
