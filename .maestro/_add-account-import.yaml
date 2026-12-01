@@ -1,0 +1,54 @@
+# QA1/#23: one account through the real first-run path: Add account → name,
+# type, purpose → Save and import CSV → the system file picker (On My iPhone →
+# Budget Buddy demo, copied there by bin/e2e) → Import → Done for now → back into
+# onboarding (Done for now lands on Plan, so Make a plan reopens step 1).
+# env: NAME, TYPE, PURPOSE, FILE (checking | savings | venmo)
+appId: app.budgetbuddy.mvp.dev
+---
+- tapOn: "Add another account"
+- tapOn: "e.g. Chase checking"
+- inputText: "${NAME}"
+- hideKeyboard
+- tapOn: "${TYPE}"
+- tapOn: "${PURPOSE}"
+- tapOn: "Save and import CSV"
+- extendedWaitUntil:
+    visible: "Choose file"
+    timeout: 10000
+- tapOn: "Choose file"
+- extendedWaitUntil:
+    visible: "Browse"
+    timeout: 10000
+- tapOn: "Browse"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "On My iPhone"
+    commands:
+      - tapOn: "On My iPhone"
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Budget Buddy demo, 3 items"
+    commands:
+      - tapOn: "Budget Buddy demo, 3 items"
+      - waitForAnimationToEnd
+- tapOn: "${FILE}, csv.*"
+- extendedWaitUntil:
+    visible: "${FILE}.csv"
+    timeout: 10000
+- tapOn:
+    text: "Import"
+    below: "${FILE}.csv"
+- extendedWaitUntil:
+    visible: "Done for now"
+    timeout: 180000
+- takeScreenshot: import-${FILE}
+- tapOn: "Done for now"
+- extendedWaitUntil:
+    visible: "Make a plan with your coach"
+    timeout: 15000
+- tapOn: "Make a plan with your coach"
+- extendedWaitUntil:
+    visible: "Bring in your money history"
+    timeout: 15000
