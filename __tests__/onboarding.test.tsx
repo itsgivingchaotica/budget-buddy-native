@@ -188,7 +188,7 @@ describe("Onboarding screen (C5)", () => {
     expect(screen.getByText("Everyday spending · 1,482 transactions")).toBeTruthy();
     expect(screen.getByText("Side-job income · no file yet")).toBeTruthy();
     fireEvent.press(screen.getByText("Upload CSV"));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/activity/import", params: { accountId: "3" } });
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/activity/import", params: { accountId: "3", from: "onboarding" } });
     fireEvent.press(screen.getByText("Continue"));
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenCalledWith({ step: "interview" }));
     expect(await screen.findByText("Question 1 of 5")).toBeTruthy();
@@ -219,7 +219,7 @@ describe("Onboarding screen (C5)", () => {
     fireEvent.press(screen.getByText("Next question"));
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenLastCalledWith({ goals: [] }));
     fireEvent.press(await screen.findByText("Push me a bit"));
-    fireEvent.press(screen.getByText("Done"));
+    fireEvent.press(screen.getByLabelText("Done")); // the follow-up's button, not the keypad's Done bar (K-7)
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenCalledWith({ change_appetite: "push" }));
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenLastCalledWith({ step: "merchants" }));
     await step3Loaded();
@@ -331,7 +331,7 @@ describe("Onboarding screen (C5)", () => {
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenLastCalledWith({ follow_ups: { side_income_use: "both" } }));
     expect(await screen.findByText("Which goal comes first?")).toBeTruthy();
     fireEvent.press(screen.getByLabelText("Move Emergency fund up"));
-    fireEvent.press(screen.getByText("Done"));
+    fireEvent.press(screen.getByLabelText("Done")); // the follow-up's button, not the keypad's Done bar (K-7)
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenCalledWith({ follow_ups: { goal_priority: [1, 0] } }));
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenLastCalledWith({ step: "merchants" }));
     await step3Loaded();
@@ -358,7 +358,7 @@ describe("Onboarding screen (C5)", () => {
     render(<OnboardingScreen />);
     expect(await screen.findByText("What can you count on each month?")).toBeTruthy();
     fireEvent.changeText(screen.getByLabelText("A month I can count on"), "1800");
-    fireEvent.press(screen.getByText("Done"));
+    fireEvent.press(screen.getByLabelText("Done")); // the follow-up's button, not the keypad's Done bar (K-7)
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenCalledWith({ follow_ups: { irregular_income_floor: "1800.00" } }));
     await step3Loaded();
   });
@@ -370,7 +370,7 @@ describe("Onboarding screen (C5)", () => {
     mockOnb.saveAnswers.mockRejectedValueOnce({ response: { data: { errors: { follow_ups: ["irregular_income_floor: must be an amount of 0 or more"] } } } });
     render(<OnboardingScreen />);
     fireEvent.changeText(await screen.findByLabelText("A month I can count on"), "1800");
-    fireEvent.press(screen.getByText("Done"));
+    fireEvent.press(screen.getByLabelText("Done")); // the follow-up's button, not the keypad's Done bar (K-7)
     expect(await screen.findByText("irregular_income_floor: must be an amount of 0 or more")).toBeTruthy();
     expect(screen.getByText("What can you count on each month?")).toBeTruthy();
     expect(mockOnb.saveAnswers).not.toHaveBeenCalledWith({ step: "merchants" });

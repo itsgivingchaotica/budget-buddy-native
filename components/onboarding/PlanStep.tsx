@@ -4,6 +4,7 @@
 // approval); changes go to the draft only (PATCH) until "Approve plan".
 import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
+import { NumberInput } from "@/components/brand/NumberInput";
 import { Button, Card, Chip, ErrorBox, LinkButton, Loading, NETWORK_ERROR, PressableBox } from "@/components/brand/ui";
 import { Mascot } from "@/components/brand/Mascot";
 import { billAmount } from "@/components/plan/BillsSection";
@@ -295,7 +296,7 @@ function BillDraftSheet({
       <Text style={styles.label}>Name</Text>
       <TextInput value={name} onChangeText={setName} accessibilityLabel="Bill name" style={styles.input} maxLength={80} />
       <Text style={styles.label}>Amount each month</Text>
-      <TextInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" accessibilityLabel="Bill amount" style={styles.input} />
+      <NumberInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" accessibilityLabel="Bill amount" style={styles.input} />
       <View style={styles.chips}>
         <Chip size="large" label="In the plan" selected={included} onPress={() => setIncluded(true)} />
         <Chip size="large" label="Leave it out" selected={!included} onPress={() => setIncluded(false)} />

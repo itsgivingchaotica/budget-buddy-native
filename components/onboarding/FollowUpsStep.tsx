@@ -3,7 +3,8 @@
 // question; every answer option comes from Rails. Each answer is saved
 // before the next; with none (or the AI unavailable) this step is skipped.
 import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { NumberInput } from "@/components/brand/NumberInput";
 import { Button, Chip, PressableBox } from "@/components/brand/ui";
 import { colors, fonts, radius } from "@/constants/Theme";
 import { moveInOrder } from "@/utils/onboarding";
@@ -65,7 +66,7 @@ export function FollowUpsStep({
       {f.input === "amount" ? (
         <View style={styles.field}>
           <Text style={styles.label}>{f.label}</Text>
-          <TextInput value={amount} onChangeText={setAmount} placeholder="$0" keyboardType="decimal-pad" accessibilityLabel={f.label} style={styles.input} />
+          <NumberInput value={amount} onChangeText={setAmount} placeholder="$0" keyboardType="decimal-pad" accessibilityLabel={f.label} style={styles.input} />
         </View>
       ) : null}
 

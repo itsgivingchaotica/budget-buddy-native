@@ -4,7 +4,8 @@
 // for the amount shown, so the app does no maths. Saving applies to the
 // whole current month.
 import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { NumberInput } from "@/components/brand/NumberInput";
 import { Button, ErrorBox, PressableBox } from "@/components/brand/ui";
 import { Sheet } from "@/components/plan/Sheet";
 import { colors, fonts, radius } from "@/constants/Theme";
@@ -101,7 +102,7 @@ export function BudgetSheet({
         </PressableBox>
         <View style={[styles.amountBox, !valid && styles.invalid]}>
           <Text style={styles.dollar}>$</Text>
-          <TextInput
+          <NumberInput
             value={text}
             onChangeText={typed}
             keyboardType="number-pad"

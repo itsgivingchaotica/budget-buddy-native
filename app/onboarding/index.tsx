@@ -94,7 +94,7 @@ export default function OnboardingScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           <StepHeader
             step={stepNumber(step)}
             question={step === "interview" && state && !followUps ? { n: question + 1, of: state.questions.length } : undefined}
@@ -108,8 +108,8 @@ export default function OnboardingScreen() {
               accounts={accounts}
               canContinue={state.has_import}
               busy={busy}
-              onUpload={(a) => router.push({ pathname: "/activity/import", params: { accountId: String(a.id) } })}
-              onAddAccount={() => router.push("/activity/new-account")}
+              onUpload={(a) => router.push({ pathname: "/activity/import", params: { accountId: String(a.id), from: "onboarding" } })}
+              onAddAccount={() => router.push({ pathname: "/activity/new-account", params: { from: "onboarding" } })}
               onContinue={() => goTo("interview")}
             />
           ) : null}
