@@ -94,7 +94,7 @@ export default function OnboardingScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           <StepHeader
             step={stepNumber(step)}
             question={step === "interview" && state && !followUps ? { n: question + 1, of: state.questions.length } : undefined}

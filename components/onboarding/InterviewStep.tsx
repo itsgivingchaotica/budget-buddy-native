@@ -5,6 +5,7 @@
 // coming back resumes. Tap-first answers; no free text in the MVP.
 import React, { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
+import { NumberInput } from "@/components/brand/NumberInput";
 import { Button, Chip, ErrorBox, PressableBox } from "@/components/brand/ui";
 import { Mascot } from "@/components/brand/Mascot";
 import { colors, fonts, radius } from "@/constants/Theme";
@@ -257,7 +258,7 @@ function BillsEditor({
       {adding ? (
         <View style={styles.addForm}>
           <TextInput value={name} onChangeText={setName} placeholder="Bill name" accessibilityLabel="Bill name" style={styles.input} maxLength={80} />
-          <TextInput value={amount} onChangeText={setAmount} placeholder="Amount" keyboardType="decimal-pad" accessibilityLabel="Bill amount" style={styles.input} />
+          <NumberInput value={amount} onChangeText={setAmount} placeholder="Amount" keyboardType="decimal-pad" accessibilityLabel="Bill amount" style={styles.input} />
           <View style={styles.dayRow}>
             <PressableBox onPress={() => setDay((d) => Math.max(1, d - 1))} accessibilityRole="button" accessibilityLabel="Earlier day" style={styles.step}>
               <Text style={styles.stepText}>−</Text>
@@ -338,12 +339,12 @@ function GoalsEditor({
           ) : null}
           {g.kind === "debt_payoff" ? (
             <>
-              <TextInput value={g.balance ?? ""} onChangeText={(balance) => edit(g.kind, { balance })} placeholder="Balance" keyboardType="decimal-pad" accessibilityLabel="Debt balance" style={styles.input} />
-              <TextInput value={g.apr ?? ""} onChangeText={(apr) => edit(g.kind, { apr })} placeholder="APR %, e.g. 22.9" keyboardType="decimal-pad" accessibilityLabel="APR in percent" style={styles.input} />
-              <TextInput value={g.monthly_payment ?? ""} onChangeText={(monthly_payment) => edit(g.kind, { monthly_payment })} placeholder="Monthly payment" keyboardType="decimal-pad" accessibilityLabel="Monthly payment" style={styles.input} />
+              <NumberInput value={g.balance ?? ""} onChangeText={(balance) => edit(g.kind, { balance })} placeholder="Balance" keyboardType="decimal-pad" accessibilityLabel="Debt balance" style={styles.input} />
+              <NumberInput value={g.apr ?? ""} onChangeText={(apr) => edit(g.kind, { apr })} placeholder="APR %, e.g. 22.9" keyboardType="decimal-pad" accessibilityLabel="APR in percent" style={styles.input} />
+              <NumberInput value={g.monthly_payment ?? ""} onChangeText={(monthly_payment) => edit(g.kind, { monthly_payment })} placeholder="Monthly payment" keyboardType="decimal-pad" accessibilityLabel="Monthly payment" style={styles.input} />
             </>
           ) : (
-            <TextInput value={g.amount ?? ""} onChangeText={(amount) => edit(g.kind, { amount })} placeholder="Amount" keyboardType="decimal-pad" accessibilityLabel={`${GOAL_LABELS[g.kind]} amount`} style={styles.input} />
+            <NumberInput value={g.amount ?? ""} onChangeText={(amount) => edit(g.kind, { amount })} placeholder="Amount" keyboardType="decimal-pad" accessibilityLabel={`${GOAL_LABELS[g.kind]} amount`} style={styles.input} />
           )}
           {g.kind !== "debt_payoff" ? (
             <View style={styles.field}>
