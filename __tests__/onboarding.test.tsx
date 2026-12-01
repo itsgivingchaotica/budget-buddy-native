@@ -194,6 +194,27 @@ describe("Onboarding screen (C5)", () => {
     expect(await screen.findByText("Question 1 of 5")).toBeTruthy();
   });
 
+  // #52 (client): VoiceOver reads the same words as the screen.
+  it("step 1: the add button says and reads 'Add an account' with none, 'Add another account' after", async () => {
+    mockOnb.getOnboarding.mockResolvedValue(state({ has_import: false }));
+    mockAct.listAccounts.mockResolvedValue([]);
+    const first = render(<OnboardingScreen />);
+    expect(await screen.findByText("Add an account")).toBeTruthy();
+    expect(screen.getByLabelText("Add an account")).toBeTruthy();
+    expect(screen.queryByLabelText("Add another account")).toBeNull();
+    fireEvent.press(screen.getByLabelText("Add an account"));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/activity/new-account", params: { from: "onboarding" } });
+    first.unmount();
+
+    mockAct.listAccounts.mockResolvedValue([
+      { id: 1, name: "Everyday Checking", kind: "checking", purpose: "spending", purpose_note: null, archived_at: null, data_through: "2026-11-21", transaction_count: 1482 },
+    ]);
+    render(<OnboardingScreen />);
+    expect(await screen.findByText("Add another account")).toBeTruthy();
+    expect(screen.getByLabelText("Add another account")).toBeTruthy();
+    expect(screen.queryByLabelText("Add an account")).toBeNull();
+  });
+
   it("step 1: Continue waits for an import", async () => {
     mockOnb.getOnboarding.mockResolvedValue(state({ has_import: false }));
     render(<OnboardingScreen />);
