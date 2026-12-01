@@ -63,6 +63,22 @@ fi
 
 server() { (cd "$SERVER" && USER_EMAIL="$E2E_USER_EMAIL" E2E_USER_EMAIL="$E2E_USER_EMAIL" "$@"); }
 
+# 1b. The test user's daily AI budget (Q1 prep, owner 2026-12-01). demo:seed's
+# categorization uses about 18,000 tokens and coach flows more; a run that hits
+# the cap halfway fails in confusing ways. Warn below E2E_AI_WARN tokens left,
+# stop before resetting anything below E2E_AI_MIN.
+AI_WARN=${E2E_AI_WARN:-60000}
+AI_MIN=${E2E_AI_MIN:-20000}
+read -r AI_USED AI_CAP < <(server bin/rails runner 'u = User.find_by_email_ci(ENV["E2E_USER_EMAIL"]); puts "#{u ? AiBudget.used_today(u).to_i : 0} #{AiBudget.daily_cap}"' 2>>"$LOG" | tail -1)
+if [ -n "${AI_CAP:-}" ]; then
+  AI_LEFT=$((AI_CAP - AI_USED))
+  echo "e2e: AI budget today: $AI_USED of $AI_CAP tokens used, $AI_LEFT left"
+  [ "$AI_LEFT" -lt "$AI_MIN" ] && fail "only $AI_LEFT AI tokens left today (under $AI_MIN): not enough for demo:seed. Nothing was reset. Try tomorrow, or raise AI_DAILY_TOKEN_CAP in bb-server/.env for testing." 4
+  [ "$AI_LEFT" -lt "$AI_WARN" ] && echo "e2e: WARNING: only $AI_LEFT AI tokens left today (under $AI_WARN); coach and plan steps may hit the cap."
+else
+  echo "e2e: WARNING: couldn't read the AI budget (see $LOG)"
+fi
+
 # 2. Fresh demo data for the test user (development only, demo accounts only: Demo::Account).
 echo "e2e: demo:reset + demo:seed"
 server bin/rails demo:reset >>"$LOG" 2>&1 || fail "demo:reset refused or failed (see $LOG)"
@@ -77,6 +93,7 @@ SIM_RUNTIME=$(xcrun simctl list devices booted | awk -v id="$UDID" '/^-- /{rt=$0
   echo "SIMULATOR=$SIM_NAME"
   echo "RUNTIME=$SIM_RUNTIME"
   echo "RESET_AT=$RESET_AT"
+  echo "AI_BUDGET=${AI_USED:-?} of ${AI_CAP:-?} tokens used before the run"
   echo "FLOWS=${FLOWS[*]}"
 } >"$RUN/meta.env"
 
