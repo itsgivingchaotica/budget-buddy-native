@@ -27,6 +27,7 @@ export function AccountsStep({
   onAddAccount: () => void;
   onContinue: () => void;
 }) {
+  const addLabel = accounts.length ? "Add another account" : "Add an account";
   return (
     <View style={styles.wrap}>
       <Text style={styles.title} accessibilityRole="header">
@@ -58,9 +59,10 @@ export function AccountsStep({
           </View>
         );
       })}
-      <PressableBox onPress={onAddAccount} accessibilityRole="button" accessibilityLabel="Add another account" style={styles.add}>
+      {/* #52: VoiceOver reads the same words as the screen. */}
+      <PressableBox onPress={onAddAccount} accessibilityRole="button" accessibilityLabel={addLabel} style={styles.add}>
         <Ionicons name="add" size={20} color={colors.pine} />
-        <Text style={styles.addText}>{accounts.length ? "Add another account" : "Add an account"}</Text>
+        <Text style={styles.addText}>{addLabel}</Text>
       </PressableBox>
       <LinkButton label="Download the CSV template" tone="chestnut" underline center onPress={() => openBrowserAsync(templateUrl())} />
       <Button label="Continue" onPress={onContinue} disabled={!canContinue || busy} busy={busy} />
