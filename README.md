@@ -1,52 +1,63 @@
-# Welcome to your Expo app 👋
+# Budget Buddy: the app 🐿️
 
-> **Project docs** (product specs, screen designs, architecture, plan and progress) live in the server repo: [`budget-buddy-server/docs/`](https://github.com/itsgivingchaotica/budget-buddy-server/tree/main/docs).
+The Expo / React Native app for **Budget Buddy**, a budgeting app that turns the bank exports you already have into a realistic plan, with an AI coach that helps you keep it, one week at a time.
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Everything shared lives in the server repo, [budget-buddy-server](https://github.com/itsgivingchaotica/budget-buddy-server):** the project overview, product specs and screen designs (`docs/product/`), decisions, architecture, progress log and evals. This README covers the app only.
 
-## Get started
+<!-- {{SCREENSHOTS}}: one row of 4 phone screenshots (demo data): Home, Activity → Review, Plan, Coach. -->
 
-1. Install dependencies
+## What's in the app
 
-   ```bash
-   npm install
-   ```
+| Screen | What it does |
+|---|---|
+| **Welcome** | Sign in or create an account (Kinde's hosted pages). |
+| **Make a plan** (onboarding, 4 steps) | Add accounts and import CSV exports; five short questions and up to two coach follow-ups; a few merchants the app wasn't sure about; the coach's draft plan to adjust and approve. Progress is saved after every answer. |
+| **Home** | Left to spend this week (with the details behind it), bills due in the next 7 days, goal progress. |
+| **Plan** | The month: budgets against spending, bills (mark paid), goals with what-if extra payments. |
+| **Activity** | Accounts, CSV import with duplicate and bad-row reporting, transactions, Review for uncertain categories (one pick teaches the merchant, with Undo), transfer matching, and a "By coach" filter for rows the AI categorized. |
+| **Coach** | Questions about your money in plain words; every figure is checked against the app's own numbers and the sources are listed under each answer. |
 
-2. Start the app
+**Screens do no maths.** Every figure comes from the API; the app only rounds for display (`utils/money.ts`, always against the user: what's left rounds down, overspending rounds up).
 
-   ```bash
-    npx expo start
-   ```
+## Stack
 
-In the output, you'll find options to open the app in a
+Expo SDK 54 (New Architecture) · React Native 0.81 · TypeScript · expo-router (file-based routes in `app/`) · Zustand · NativeWind 4 · Kinde auth · Jest (jest-expo) · Maestro for simulator walkthroughs.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+All API calls go through one axios instance in `utils/api.ts`, which adds the Kinde access token, refreshes once on a 401 and otherwise sends the user to sign in. Pre-MVP screens are frozen in `legacy/` and aren't routes.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Run it
 
-## Get a fresh project
+<!-- {{VERIFY}}: not yet run end to end on a clean machine; check before v0.2.0. -->
 
-When you're ready, run:
+You need Node 22, npm (not yarn or pnpm: the Kinde SDK relies on npm `overrides`), Xcode, and the [server](https://github.com/itsgivingchaotica/budget-buddy-server) running with `bin/rails server -b 0.0.0.0`.
 
 ```bash
-npm run reset-project
+npm install
+cp .env.example .env   # EXPO_PUBLIC_API_BASE_URL (your Mac's LAN IP, with the /api/v1 prefix) and the EXPO_PUBLIC_KINDE_* values
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+App variables (names only): `EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_KINDE_APP_DOMAIN`, `EXPO_PUBLIC_KINDE_CLIENT_ID`, `EXPO_PUBLIC_KINDE_AUDIENCE`, `EXPO_PUBLIC_KINDE_ALLOWED_CALLBACK_URL`, `EXPO_PUBLIC_KINDE_LOGOUT_REDIRECT_URL`. Kinde redirects use `budget-buddy-scheme://kinde_callback` and `budget-buddy-scheme://kinde_logout`.
 
-## Learn more
+**On an iPhone** (a development build; Expo Go only runs the newest SDK):
 
-To learn more about developing your project with Expo, look at the following resources:
+1. `npx expo prebuild` (with CocoaPods installed), then open `ios/bbclient.xcworkspace` in Xcode, pick your phone and press Run.
+2. `npx expo start -c`, then open the app on the phone (don't scan the QR code).
+3. The Mac's LAN IP is baked into debug builds: if it changes, update `EXPO_PUBLIC_API_BASE_URL` and rebuild.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+**On the simulator:** `npm run ios` (or build from Xcode with a simulator selected), then `npx expo start -c`.
 
-## Join the community
+**Demo data:** use the server's `bin/rails demo:*` tasks (synthetic data, demo accounts only); see the server README.
 
-Join our community of developers creating universal apps.
+## Tests and checks
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npm run test:ci      # Jest, one run (as CI does)
+npm run tsc:check    # TypeScript: fails if errors rise above tsc-baseline.json ({{TS_BASELINE}}), in total or per file
+npm run lint
+```
+
+At the end of M2: {{CLIENT_TEST_COUNT}} tests. Test files live in `__tests__/` and `utils/__tests__/`, never in `app/` (expo-router would make them routes). GitHub Actions runs `npm ci`, the type check and the tests on every push and pull request; nothing calls the AI.
+
+**Simulator walkthroughs (QA1):** `bin/e2e <flow>…` resets demo data for a test account, runs Maestro flows on the iOS Simulator and writes a walkthrough report (video, a card per step, the endpoint and service behind each figure, expected figures read from the server). Setup and flows: [`.maestro/README.md`](.maestro/README.md).
+
+**Timed first run (Q1):** a brand-new user from sign-in to an approved plan, hand-timed on an iPhone: **{{Q1_PHONE_TIME}}** (target: under 5 minutes). Automated in the simulator, from app launch, through the real file picker: {{Q1_SIM_IPHONE16}} (iPhone 16), {{Q1_SIM_SE}} (iPhone SE).
