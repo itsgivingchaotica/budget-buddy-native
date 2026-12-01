@@ -118,7 +118,7 @@ describe("Home screen (C3)", () => {
     expect(screen.getByText("$1,200.00")).toBeTruthy();
     expect(screen.getByText("$34 more toward Car insurance this week")).toBeTruthy();
     expect(screen.queryByText(/Over budget/)).toBeNull();
-    fireEvent.press(screen.getByLabelText("$63 left. Show details"));
+    fireEvent.press(screen.getByLabelText("$63 left of $149 for the week. Show details"));
     expect(screen.getByText(/^\$62\.10 of \$93\.33 · \$31\.23 left$/)).toBeTruthy();
     expect(screen.getByText(/^\$85\.60 of \$149\.33 · \$63\.73 left$/)).toBeTruthy();
   });
@@ -149,6 +149,8 @@ describe("Home screen (C3)", () => {
     render(<HomeScreen />);
     expect(await screen.findByText("Over budget · over by $22")).toBeTruthy();
     expect(screen.getByText("$0")).toBeTruthy();
+    // #40: VoiceOver hears the allowance and the overage, as shown.
+    expect(screen.getByLabelText("$0 left of $149 for the week, over by $22. Show details")).toBeTruthy();
   });
 
   it("uncategorized transactions link to Review; data through yesterday is said", async () => {

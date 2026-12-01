@@ -10,10 +10,11 @@ name: home
 - extendedWaitUntil:
     visible: "Your week"
     timeout: 60000
-- assertVisible: "\\$${LEFT} left. Show details"
+# #40: the button reads the allowance too
+- assertVisible: "\\$${LEFT} left of \\$${ALLOWANCE} for the week. Show details"
 - takeScreenshot: 01-home
 
-- tapOn: ".* left. Show details"
+- tapOn: ".* left of .* for the week. Show details"
 - waitForAnimationToEnd
 - assertVisible: "Week total, \\$${WEEK_SPENT} of \\$${WEEK_ALLOWANCE} · \\$${WEEK_LEFT} left"
 - takeScreenshot: 02-left-to-spend-details
