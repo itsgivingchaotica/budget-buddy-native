@@ -21,7 +21,7 @@ export function Sheet({ visible, title, onClose, children }: { visible: boolean;
               <Text style={styles.cancelText}>Cancel</Text>
             </Pressable>
           </View>
-          <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
             {children}
           </ScrollView>
         </View>

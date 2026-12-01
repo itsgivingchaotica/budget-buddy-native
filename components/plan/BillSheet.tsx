@@ -5,6 +5,7 @@
 // every-2-weeks bills pick their next due day from the coming two weeks.
 import React, { useEffect, useState } from "react";
 import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
+import { NumberInput } from "@/components/brand/NumberInput";
 import { Button, Chip, ErrorBox, PressableBox } from "@/components/brand/ui";
 import { Sheet } from "@/components/plan/Sheet";
 import { StatusChip } from "@/components/plan/BillsSection";
@@ -121,7 +122,7 @@ export function BillSheet({
         <TextInput value={name} onChangeText={setName} placeholder="e.g. Phone" accessibilityLabel="Bill name" style={styles.input} maxLength={80} />
       </Field>
       <Field label="Amount">
-        <TextInput
+        <NumberInput
           value={amount}
           onChangeText={setAmount}
           placeholder="0.00"

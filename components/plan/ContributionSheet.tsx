@@ -3,6 +3,7 @@
 // the last 7 days (default today; never later, as the server requires).
 import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
+import { NumberInput } from "@/components/brand/NumberInput";
 import { Button, Chip, ErrorBox } from "@/components/brand/ui";
 import { Sheet } from "@/components/plan/Sheet";
 import { colors, fonts, radius } from "@/constants/Theme";
@@ -64,7 +65,7 @@ export function ContributionSheet({
       <Text style={styles.goal}>{goal?.name}</Text>
       <View style={styles.field}>
         <Text style={styles.label}>{debt ? "New balance" : "Amount"}</Text>
-        <TextInput
+        <NumberInput
           value={amount}
           onChangeText={setAmount}
           placeholder="0.00"
