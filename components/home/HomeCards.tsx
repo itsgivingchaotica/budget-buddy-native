@@ -27,7 +27,9 @@ export function LeftToSpendCard({
   const shown = leftDisplay(l.left);
   const share = spentShare(l.spent, l.allowance);
   const over = shown.overBy !== null;
-  const label = over ? `${shown.amount} left, over by ${shown.overBy}` : `${shown.amount} left`;
+  // #40: VoiceOver reads the weekly allowance too, with the figures shown on screen.
+  const of = `of ${dollarsDown(l.allowance)} for the week`;
+  const label = over ? `${shown.amount} left ${of}, over by ${shown.overBy}` : `${shown.amount} left ${of}`;
   return (
     <Card style={styles.card}>
       <View style={styles.row}>

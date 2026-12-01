@@ -36,10 +36,7 @@
       "spec": "SCREENS_PLAN §3"
     }
   ],
-  "observations": [
-    "VoiceOver reads the Left to spend button as one label (\"${{LEFT}} left. Show details\"), so \"of ${{ALLOWANCE}} for the week\" isn't read out on Home. The details sheet reads the full figures. Candidate small fix: add the allowance to the button's label.",
-    "The details sheet's assumption line writes the date as 2026-11-29 (\"imported through 2026-11-29\"); the rest of the app writes \"Sun, Nov 29\"."
-  ],
+  "observations": [],
   "try": [
     "Open the app: Home shows Left to spend rounded down (check the details sheet for the exact figure).",
     "Tap the figure: the details list each everyday category; tap Done.",
