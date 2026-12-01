@@ -44,6 +44,9 @@ when "plan"
              "DINING_WEEKLY_NEW" => down(SpendingAnalytics.category_context(user, dining, amount: raised)[:weekly_equivalent]),
              "CAR_SAVED" => down(goal[:saved]), "CAR_TARGET" => down(goal[:target]), "CAR_WEEKLY" => up(goal[:needed_per_week]),
              "CAR_PERCENT" => goal[:percent].to_s)
+  # Plan → Bills writes "Monthly · 3rd" from the bill's day (utils/plan.ts ordinal); the demo Rent moves with today.
+  rent = user.obligations.find_by!(name: "Rent")
+  out.merge!("RENT_DAY" => (rent.day_of_month || rent.first_due_on.day).ordinalize)
   debt = GoalCalculator.for(user.goals.find_by!(name: "Pay off the card")).call
   out.merge!("DEBT_LEFT" => up(debt[:balance]), "DEBT_INTEREST" => exact(debt[:interest_this_month]),
              "DEBT_PAYOFF" => Date.parse("#{debt.dig(:payoff, :payoff_month)}-01").strftime("%b %Y"))
