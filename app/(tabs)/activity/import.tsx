@@ -7,6 +7,7 @@ import { openBrowserAsync } from "expo-web-browser";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Body, Button, Card, Chip, ErrorBox, LinkButton, Loading, NETWORK_ERROR, NumberTile, ScreenHeader } from "@/components/brand/ui";
 import { colors, fonts } from "@/constants/Theme";
+import { leave, originOf, originParams } from "@/utils/returnTo";
 import {
   apiError,
   categorizeUntilDone,
@@ -31,7 +32,9 @@ type Phase =
 /** C2: Import and result (bb-server/docs/product/SCREENS_ACTIVITY.md §4, screens/Activity-Import.png). */
 export default function ImportScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ accountId?: string }>();
+  const params = useLocalSearchParams<{ accountId?: string; from?: string }>();
+  // K-6: back to onboarding step 1 when the import started there, else Activity.
+  const from = originOf(params.from);
   const [accounts, setAccounts] = useState<Account[] | null>(null);
   const [accountId, setAccountId] = useState<number | null>(params.accountId ? Number(params.accountId) : null);
   const [changingAccount, setChangingAccount] = useState(!params.accountId);
@@ -46,7 +49,7 @@ export default function ImportScreen() {
       const list = await listAccounts();
       if (list.length === 0) {
         // No account yet: add one first ("Save and import CSV" comes back here).
-        router.replace("/activity/new-account");
+        router.replace({ pathname: "/activity/new-account", params: originParams(from) });
         return;
       }
       setAccounts(list);
@@ -57,7 +60,7 @@ export default function ImportScreen() {
     } catch {
       setError(NETWORK_ERROR);
     }
-  }, [accountId, router]);
+  }, [accountId, router, from]);
 
   useEffect(() => {
     loadAccounts();
@@ -125,7 +128,7 @@ export default function ImportScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <ScreenHeader backLabel="Activity" onBack={() => router.back()} title="Import" />
+        <ScreenHeader backLabel={from === "onboarding" ? "Back" : "Activity"} onBack={() => leave(router, from)} title="Import" />
         {error ? <ErrorBox message={error} onRetry={accounts ? undefined : loadAccounts} /> : null}
 
         <Card style={styles.pickCard}>
@@ -140,7 +143,7 @@ export default function ImportScreen() {
           </View>
           {!accounts && !error ? <Loading /> : null}
           {accounts && accounts.length === 0 ? (
-            <Button label="Add account" onPress={() => router.replace("/activity/new-account")} />
+            <Button label="Add account" onPress={() => router.replace({ pathname: "/activity/new-account", params: originParams(from) })} />
           ) : null}
           {accounts && accounts.length > 0 && changingAccount ? (
             <View style={styles.chips}>
@@ -206,7 +209,7 @@ export default function ImportScreen() {
           <Button label={`Review ${formatCount(phase.figures.toReview)} now`} onPress={() => router.replace("/activity/review")} />
         ) : null}
         {phase.step === "done" ? (
-          <LinkButton label="Done for now" tone="chestnut" underline center onPress={() => router.back()} />
+          <LinkButton label="Done for now" tone="chestnut" underline center onPress={() => leave(router, from)} />
         ) : null}
       </ScrollView>
     </SafeAreaView>

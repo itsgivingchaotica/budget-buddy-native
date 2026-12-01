@@ -188,7 +188,7 @@ describe("Onboarding screen (C5)", () => {
     expect(screen.getByText("Everyday spending · 1,482 transactions")).toBeTruthy();
     expect(screen.getByText("Side-job income · no file yet")).toBeTruthy();
     fireEvent.press(screen.getByText("Upload CSV"));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/activity/import", params: { accountId: "3" } });
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/activity/import", params: { accountId: "3", from: "onboarding" } });
     fireEvent.press(screen.getByText("Continue"));
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenCalledWith({ step: "interview" }));
     expect(await screen.findByText("Question 1 of 5")).toBeTruthy();

@@ -1,15 +1,18 @@
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Body, Button, Chip, ErrorBox, FormHeader, LinkButton } from "@/components/brand/ui";
 import { colors, fonts, minTouch, radius } from "@/constants/Theme";
 import { apiError, createAccount, type AccountKind, type AccountPurpose } from "@/utils/activityApi";
 import { KIND_LABELS, KINDS, PURPOSE_LABELS, PURPOSES } from "@/utils/accountLabels";
+import { leave, originOf, originParams } from "@/utils/returnTo";
 
 /** C2: Add account (bb-server/docs/product/SCREENS_ACTIVITY.md §3). */
 export default function NewAccountScreen() {
   const router = useRouter();
+  // K-6: where the user started (onboarding step 1 or Activity), to go back there.
+  const from = originOf(useLocalSearchParams<{ from?: string }>().from);
   const [name, setName] = useState("");
   const [kind, setKind] = useState<AccountKind | null>(null);
   const [purpose, setPurpose] = useState<AccountPurpose | null>(null);
@@ -29,8 +32,8 @@ export default function NewAccountScreen() {
     setSaving(thenImport ? "import" : "plain");
     try {
       const account = await createAccount({ name: name.trim(), kind: kind!, purpose: purpose! });
-      if (thenImport) router.replace(`/activity/import?accountId=${account.id}`);
-      else router.back();
+      if (thenImport) router.replace({ pathname: "/activity/import", params: { accountId: String(account.id), ...originParams(from) } });
+      else leave(router, from);
     } catch (e) {
       const { status, fields } = apiError(e);
       if (status === 422 && fields) {
@@ -47,7 +50,7 @@ export default function NewAccountScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <FormHeader title="Add account" onCancel={() => router.back()} />
+        <FormHeader title="Add account" onCancel={() => leave(router, from)} />
 
         <View style={styles.field}>
           <Text style={styles.label} nativeID="nameLabel">

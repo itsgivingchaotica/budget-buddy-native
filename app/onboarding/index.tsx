@@ -108,8 +108,8 @@ export default function OnboardingScreen() {
               accounts={accounts}
               canContinue={state.has_import}
               busy={busy}
-              onUpload={(a) => router.push({ pathname: "/activity/import", params: { accountId: String(a.id) } })}
-              onAddAccount={() => router.push("/activity/new-account")}
+              onUpload={(a) => router.push({ pathname: "/activity/import", params: { accountId: String(a.id), from: "onboarding" } })}
+              onAddAccount={() => router.push({ pathname: "/activity/new-account", params: { from: "onboarding" } })}
               onContinue={() => goTo("interview")}
             />
           ) : null}
