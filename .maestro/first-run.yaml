@@ -1,5 +1,5 @@
 # Q1 (timed first run), D-037: a brand-new user from Home to an approved plan,
-# through the real screens: Make a plan → step 1 (three accounts imported with
+# through the real screens: Get started (#53 set-up card) → step 1 (three accounts imported with
 # the system file picker) → the coach's five questions → follow-ups → merchants
 # → the drafted plan → Approve → Home. bin/e2e starts it from demo:reset only
 # ("state": "first_run") and copies the demo CSVs into the simulator's Files.
@@ -10,10 +10,10 @@ name: first run
     clearState: false
     stopApp: true
 - extendedWaitUntil:
-    visible: "Make a plan with your coach"
+    visible: "Get started"
     timeout: 60000
 - takeScreenshot: 01-home-first-run
-- tapOn: "Make a plan with your coach"
+- tapOn: "Get started"
 - extendedWaitUntil:
     visible: "Bring in your money history"
     timeout: 15000

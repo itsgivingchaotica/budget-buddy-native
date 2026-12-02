@@ -70,7 +70,7 @@ when "activity-by-coach"
   count = Categorization::Correction.preview(user:, transaction: row, category: alternative)
   out.merge!("BC_ROW" => Regexp.escape(row.description), "BC_ROW_TEXT" => row.description, "BC_CURRENT" => current.name, "BC_ALT" => alternative.name,
              "BC_N" => count.to_s, "BC_MERCHANT" => Regexp.escape(row.description))
-when "first-run"
+when "first-run", "setup-card"
   # A true first run: nothing to read yet (the flow imports the data itself).
 else
   abort("unknown flow #{flow.inspect}")

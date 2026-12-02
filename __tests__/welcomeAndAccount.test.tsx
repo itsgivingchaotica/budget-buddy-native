@@ -33,10 +33,8 @@ import { AccountSheet } from "@/components/account/AccountSheet";
 beforeEach(() => jest.clearAllMocks());
 
 describe("post-login routing (C9)", () => {
-  it("0 accounts → Activity; 1 or more → Home", () => {
-    expect(postLoginRoute(0)).toBe("/activity");
-    expect(postLoginRoute(1)).toBe("/");
-    expect(postLoginRoute(3)).toBe("/");
+  it("always Home (D-041, #53)", () => {
+    expect(postLoginRoute()).toBe("/");
   });
 
   const deps = (over: Partial<Parameters<typeof signInFlow>[0]> = {}) => ({
@@ -44,13 +42,12 @@ describe("post-login routing (C9)", () => {
     openKinde: jest.fn(async () => ({ access_token: "never-logged" })),
     markLoggedIn: jest.fn(async () => {}),
     loadUser: jest.fn(async () => {}),
-    countAccounts: jest.fn(async () => 0),
     goTo: jest.fn(),
     ...over,
   });
 
-  it("signs in, calls /me, then routes by account count", async () => {
-    const d = deps({ countAccounts: jest.fn(async () => 2) });
+  it("signs in, calls /me, then goes Home", async () => {
+    const d = deps();
     await expect(signInFlow(d)).resolves.toBe("signed_in");
     expect(d.loadUser).toHaveBeenCalled();
     expect(d.goTo).toHaveBeenCalledWith("/");
@@ -69,7 +66,7 @@ describe("post-login routing (C9)", () => {
     expect(d.goTo).not.toHaveBeenCalled();
   });
 
-  it("if /me or /accounts fails after sign-in, goes Home", async () => {
+  it("if /me fails after sign-in, still goes Home", async () => {
     const d = deps({ loadUser: jest.fn(async () => { throw new Error("503"); }) });
     await signInFlow(d);
     expect(d.goTo).toHaveBeenCalledWith("/");
@@ -102,12 +99,12 @@ describe("Welcome screen (C9)", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Sign in" }).props.accessibilityState.disabled).toBe(false));
   });
 
-  it("Create an account opens Kinde sign-up; with no accounts it lands on Activity", async () => {
+  it("Create an account opens Kinde sign-up; with no accounts it lands on Home (#53)", async () => {
     global.fetch = jest.fn(async () => ({ ok: true })) as never;
     mockRegister.mockResolvedValue({ access_token: "t" });
     render(<WelcomeScreen />);
     fireEvent.press(screen.getByRole("button", { name: "Create an account" }));
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/activity"));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/"));
     expect(mockLogin).not.toHaveBeenCalled();
   });
 

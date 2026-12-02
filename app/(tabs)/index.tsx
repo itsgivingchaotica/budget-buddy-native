@@ -10,9 +10,9 @@ import { colors, fonts } from "@/constants/Theme";
 import { useLogout } from "@/hooks/useSession";
 import { useBudgetStore } from "@/store/budget";
 import { initial } from "@/utils/account";
-import { listAccounts } from "@/utils/activityApi";
+import { listAccounts, type Account } from "@/utils/activityApi";
 import { formatDayWithWeekday, parseDay } from "@/utils/format";
-import { longDate, stateMessage } from "@/utils/home";
+import { longDate, noPlanVariant, stateMessage } from "@/utils/home";
 import { markBillPaid, markBillUnpaid, weekOutlook, type BillItem, type WeekOutlook } from "@/utils/homeApi";
 
 /**
@@ -30,7 +30,7 @@ export default function HomeScreen() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [outlook, setOutlook] = useState<WeekOutlook | null>(null);
-  const [accountCount, setAccountCount] = useState<number | null>(null);
+  const [accounts, setAccounts] = useState<Account[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -38,9 +38,11 @@ export default function HomeScreen() {
   const load = useCallback(async () => {
     try {
       const data = await weekOutlook();
+      // No plan: the card's text depends on the accounts (#53), so load them
+      // before showing it. If they fail, the card falls back to "setup".
+      if (data.state === "no_plan") setAccounts(await listAccounts().catch(() => null));
       setOutlook(data);
       setError(null);
-      if (data.state === "no_plan") setAccountCount((await listAccounts()).length);
     } catch {
       setError(NETWORK_ERROR);
     }
@@ -101,10 +103,10 @@ export default function HomeScreen() {
 
         {outlook?.state === "no_plan" ? (
           <>
-            <NoPlanCard onPlan={() => router.push("/onboarding")} />
-            {accountCount !== null ? (
+            <NoPlanCard variant={noPlanVariant(accounts)} onPlan={() => router.push("/onboarding")} />
+            {accounts !== null ? (
               <AccountsNote
-                count={accountCount}
+                count={accounts.length}
                 dataThrough={outlook.data_through ? formatDayWithWeekday(outlook.data_through, parseDay(outlook.today)) : null}
                 onImport={() => router.push("/activity")}
               />

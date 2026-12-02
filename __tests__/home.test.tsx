@@ -1,7 +1,7 @@
 import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { dollarsDown, dollarsUp, leftDisplay, spentShare, toCents } from "@/utils/money";
-import { billDueLabel, goalLine, longDate, stateMessage, weekDays } from "@/utils/home";
+import { billDueLabel, goalLine, longDate, noPlanVariant, stateMessage, weekDays } from "@/utils/home";
 import type { WeekOutlook } from "@/utils/homeApi";
 
 const mockHome = { weekOutlook: jest.fn(), markBillPaid: jest.fn(), markBillUnpaid: jest.fn() };
@@ -101,10 +101,19 @@ describe("Home labels", () => {
   });
 });
 
+describe("noPlanVariant (#53)", () => {
+  it("setup until some account has transactions", () => {
+    expect(noPlanVariant([])).toBe("setup"); // no accounts
+    expect(noPlanVariant([{ transaction_count: 0 }, { transaction_count: 0 }])).toBe("setup"); // accounts, no imports
+    expect(noPlanVariant([{ transaction_count: 0 }, { transaction_count: 1 }])).toBe("plan");
+    expect(noPlanVariant(null)).toBe("setup"); // accounts didn't load
+  });
+});
+
 describe("Home screen (C3)", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockAccounts.listAccounts.mockResolvedValue([{ id: 1 }, { id: 2 }, { id: 3 }]);
+    mockAccounts.listAccounts.mockResolvedValue([{ id: 1, transaction_count: 900 }, { id: 2, transaction_count: 0 }, { id: 3, transaction_count: 12 }]);
   });
 
   it("ok: the headline, the week, bills, goals; the number opens the details", async () => {
@@ -176,6 +185,18 @@ describe("Home screen (C3)", () => {
     expect(screen.getByText("Data through Sat, Nov 21")).toBeTruthy();
     expect(screen.queryByText(/Left to spend/)).toBeNull();
     fireEvent.press(screen.getByText("Make a plan with your coach"));
+    expect(mockPush).toHaveBeenCalledWith("/onboarding");
+  });
+
+  it("no plan, no accounts (#53): the set-up card, Get started opens onboarding step 1", async () => {
+    mockAccounts.listAccounts.mockResolvedValue([]);
+    mockHome.weekOutlook.mockResolvedValue(outlook({ state: "no_plan", data_through: null }, { allowance: "0.00", spent: "0.00", left: "0.00" }));
+    render(<HomeScreen />);
+    expect(await screen.findByText("Let's get you set up")).toBeTruthy();
+    expect(screen.getByText("Add your accounts and transactions, and I'll help you make a plan.")).toBeTruthy();
+    expect(screen.queryByText("Make a plan with your coach")).toBeNull();
+    expect(screen.queryByText("Takes about 3 minutes")).toBeNull();
+    fireEvent.press(screen.getByText("Get started"));
     expect(mockPush).toHaveBeenCalledWith("/onboarding");
   });
 
