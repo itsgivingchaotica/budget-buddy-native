@@ -4,13 +4,17 @@ The Expo / React Native app for **Budget Buddy**, a budgeting app that turns the
 
 **Everything shared lives in the server repo, [budget-buddy-server](https://github.com/itsgivingchaotica/budget-buddy-server):** the project overview, product specs and screen designs (`docs/product/`), decisions, architecture, progress log and evals. This README covers the app only.
 
-<!-- {{SCREENSHOTS}}: one row of 4 phone screenshots (demo data): Home, Activity → Review, Plan, Coach. -->
+| Home | Activity → Review | Plan | Coach |
+|:---:|:---:|:---:|:---:|
+| <img src="screens/readme/01-home.png" width="200" alt="Home: left to spend this week, bills due, goals"> | <img src="screens/readme/02-review.png" width="200" alt="Activity Review: merchants the AI was unsure about, one pick per merchant"> | <img src="screens/readme/03-plan.png" width="200" alt="Plan: the month's everyday budgets against spending"> | <img src="screens/readme/04-coach.png" width="200" alt="Coach: a goal question answered from the app's own numbers, with its source"> |
+
+<sub>iOS Simulator (iPhone 16), synthetic demo data.</sub>
 
 ## What's in the app
 
 | Screen | What it does |
 |---|---|
-| **Welcome** | Sign in or create an account (Kinde's hosted pages). |
+| **Welcome** | Sign in or create an account (Kinde's hosted pages). Every sign-in lands on Home; with no plan yet, its card starts the set-up. |
 | **Make a plan** (onboarding, 4 steps) | Add accounts and import CSV exports; five short questions and up to two coach follow-ups; a few merchants the app wasn't sure about; the coach's draft plan to adjust and approve. Progress is saved after every answer. |
 | **Home** | Left to spend this week (with the details behind it), bills due in the next 7 days, goal progress. |
 | **Plan** | The month: budgets against spending, bills (mark paid), goals with what-if extra payments. |
@@ -27,7 +31,7 @@ All API calls go through one axios instance in `utils/api.ts`, which adds the Ki
 
 ## Run it
 
-<!-- {{VERIFY}}: not yet run end to end on a clean machine; check before v0.2.0. -->
+<!-- Verified 2026-12-01 in fresh clones on the dev Mac: bundle install, db:create db:schema:load db:seed, 716 server tests; npm ci, tsc:check (48), 166 client tests. Not yet tried on a second machine. -->
 
 You need Node 22, npm (not yarn or pnpm: the Kinde SDK relies on npm `overrides`), Xcode, and the [server](https://github.com/itsgivingchaotica/budget-buddy-server) running with `bin/rails server -b 0.0.0.0`.
 
@@ -52,12 +56,12 @@ App variables (names only): `EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_KINDE_APP_D
 
 ```bash
 npm run test:ci      # Jest, one run (as CI does)
-npm run tsc:check    # TypeScript: fails if errors rise above tsc-baseline.json ({{TS_BASELINE}}), in total or per file
+npm run tsc:check    # TypeScript: fails if errors rise above tsc-baseline.json (48), in total or per file
 npm run lint
 ```
 
-At the end of M2: {{CLIENT_TEST_COUNT}} tests. Test files live in `__tests__/` and `utils/__tests__/`, never in `app/` (expo-router would make them routes). GitHub Actions runs `npm ci`, the type check and the tests on every push and pull request; nothing calls the AI.
+At the end of M2: 166 tests. Test files live in `__tests__/` and `utils/__tests__/`, never in `app/` (expo-router would make them routes). GitHub Actions runs `npm ci`, the type check and the tests on every push and pull request; nothing calls the AI.
 
 **Simulator walkthroughs (QA1):** `bin/e2e <flow>…` resets demo data for a test account, runs Maestro flows on the iOS Simulator and writes a walkthrough report (video, a card per step, the endpoint and service behind each figure, expected figures read from the server). Setup and flows: [`.maestro/README.md`](.maestro/README.md).
 
-**Timed first run (Q1):** a brand-new user from sign-in to an approved plan, hand-timed on an iPhone: **{{Q1_PHONE_TIME}}** (target: under 5 minutes). Automated in the simulator, from app launch, through the real file picker: {{Q1_SIM_IPHONE16}} (iPhone 16), {{Q1_SIM_SE}} (iPhone SE).
+**Timed first run (Q1):** a brand-new user from sign-in to an approved plan, hand-timed on an iPhone: **4:51** (target: under 5 minutes). Automated in the simulator, from app launch, through the real file picker: 4:59 and 5:03 (iPhone 16), 5:06 (iPhone SE).

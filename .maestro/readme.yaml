@@ -1,0 +1,33 @@
+# #24/#29 (READMEs at the end of M2): the four README screenshots on demo
+# data: Home, Activity → Review, Plan, Coach (the car fund question).
+appId: app.budgetbuddy.mvp.dev
+name: readme
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible: ".*for the week. Show details"
+    timeout: 60000
+- takeScreenshot: 01-home
+- tapOn: "Activity, tab, 3 of 4"
+- extendedWaitUntil:
+    visible: ".* to review"
+    timeout: 15000
+- tapOn: ".* to review"
+- waitForAnimationToEnd
+- takeScreenshot: 02-review
+- tapOn: "Plan, tab, 2 of 4"
+- extendedWaitUntil:
+    visible: "Everyday budgets · .*"
+    timeout: 10000
+- takeScreenshot: 03-plan
+- tapOn: "Coach, tab, 4 of 4"
+- extendedWaitUntil:
+    visible: "Ask me about your money"
+    timeout: 10000
+- tapOn: "How's my car fund going?"
+- extendedWaitUntil:
+    visible: "Based on: .*"
+    timeout: 60000
+- takeScreenshot: 04-coach

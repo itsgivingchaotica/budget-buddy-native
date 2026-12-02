@@ -1,0 +1,12 @@
+{
+  "title": "README screenshots",
+  "state": "normal",
+  "summary": "#29 and #24 (READMEs at the end of M2): Home, Activity → Review, Plan and Coach on demo data, for the README's row of four screenshots.",
+  "steps": [
+    { "shot": "01-home", "screen": "Home", "did": "Opened the app on demo:home_state[normal].", "notice": "Left to spend this week, bills due in the next 7 days, goals.", "hood": "GET /api/v1/outlook/week (W1).", "spec": "SPEC_LEFT_TO_SPEND" },
+    { "shot": "02-review", "screen": "Activity → Review", "did": "Tapped Activity, then the to-review tile.", "notice": "Merchants the AI wasn't sure about, each with a best guess.", "hood": "GET /api/v1/transactions/review_groups.", "spec": "SCREENS_ACTIVITY" },
+    { "shot": "03-plan", "screen": "Plan", "did": "Tapped Plan.", "notice": "Everyday budgets for the month against spending.", "hood": "GET /api/v1/category_budgets (DM-3).", "spec": "SCREENS_PLAN" },
+    { "shot": "04-coach", "screen": "Coach", "did": "Tapped Coach and the car fund suggestion.", "notice": "An answer with its sources listed under it.", "hood": "POST /api/v1/coach/messages (AS1/AS2): read-only tools, figure check.", "spec": "SPEC_COACH_QA" }
+  ],
+  "try": ["Run bin/rails \"demo:home_state[normal]\" USER_EMAIL=… and open each tab."]
+}
