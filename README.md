@@ -64,4 +64,4 @@ At the end of M2: 166 tests. Test files live in `__tests__/` and `utils/__tests_
 
 **Simulator walkthroughs (QA1):** `bin/e2e <flow>…` resets demo data for a test account, runs Maestro flows on the iOS Simulator and writes a walkthrough report (video, a card per step, the endpoint and service behind each figure, expected figures read from the server). Setup and flows: [`.maestro/README.md`](.maestro/README.md).
 
-**Timed first run (Q1):** a brand-new user from sign-in to an approved plan, hand-timed on an iPhone: **4:51** (target: under 5 minutes). Automated in the simulator, from app launch, through the real file picker: 4:59 and 5:03 (iPhone 16), 5:06 (iPhone SE).
+**Timed first run (Q1):** **4:51 from sign-in to an approved plan, one hand-timed run on a real iPhone, demo data** (target: under 5 minutes). Automated in the simulator, from app launch, through the real file picker: 4:59 and 5:03 (iPhone 16), 5:06 (iPhone SE).
