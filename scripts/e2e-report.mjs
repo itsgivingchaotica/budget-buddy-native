@@ -46,7 +46,9 @@ const flows = (meta.FLOWS || "").split(" ").filter(Boolean).map((name) => {
   const shotsByName = Object.fromEntries(shots.map((p) => [path.basename(p, ".png"), rel(p)]));
   // The screen when the flow stopped, if it failed.
   const steps = stepStatuses(notes.steps, shotsByName, passed, failureShots.length ? rel(failureShots.at(-1)) : null);
-  return { name, notes, values, passed, video, steps };
+  const secondsFile = path.join(run, `${name}.seconds`);
+  const seconds = fs.existsSync(secondsFile) ? Number(fs.readFileSync(secondsFile, "utf8").trim()) : null;
+  return { name, notes, values, passed, video, steps, seconds };
 });
 
 const allPassed = flows.every((f) => f.passed);
@@ -59,9 +61,12 @@ const limits = [
   "Real keyboard feel and haptics: the simulator types with the Mac keyboard.",
   "Sign-in: Kinde's email-code sign-in was done by hand once; the flows never sign in.",
   "Performance and scrolling smoothness: the simulator runs on the Mac's processor, not a phone's.",
-  "Face ID, push notifications, camera and the Files picker (CSV import) aren't exercised.",
-  "Small screens: these runs use one iPhone 16; an iPhone SE run is planned at milestone close.",
+  flows.some((f) => f.notes.state === "first_run")
+    ? "Face ID, push notifications and the camera aren't exercised. The Files picker is, with CSVs copied into the simulator's Files app."
+    : "Face ID, push notifications, camera and the Files picker (CSV import) aren't exercised.",
+  /SE/.test(meta.SIMULATOR || "") ? `Larger screens: this run uses ${meta.SIMULATOR} only.` : `Small screens: this run uses ${meta.SIMULATOR || "one simulator"} only; the iPhone SE run is separate.`,
 ];
+const duration = (s) => (s == null || Number.isNaN(s) ? "" : ` · ${Math.floor(s / 60)} min ${s % 60} s`);
 
 const flowMap = (f) =>
   f.steps
@@ -130,7 +135,7 @@ const html = `<!doctype html>
     <div><span>Branch · commit</span>${esc(meta.BRANCH)} · ${esc(meta.COMMIT)}</div>
     <div><span>Simulator</span>${esc(meta.SIMULATOR)} · ${esc(meta.RUNTIME)}</div>
     <div><span>Demo reset</span>${esc(meta.RESET_AT)}</div>
-    ${flows.map((f) => `<div><span>Flow: ${esc(f.notes.title)} (state ${esc(f.notes.state || "none")})</span>${badge(f.passed ? "passed" : "failed")}</div>`).join("")}
+    ${flows.map((f) => `<div><span>Flow: ${esc(f.notes.title)} (state ${esc(f.notes.state || "none")})</span>${badge(f.passed ? "passed" : "failed")}${esc(duration(f.seconds))}</div>`).join("")}
   </section>
 
   <h2>Videos</h2>

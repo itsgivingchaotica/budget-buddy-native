@@ -1,0 +1,145 @@
+{
+  "title": "First run",
+  "state": "first_run",
+  "summary": "Q1 (timed first run): a brand-new demo user, already signed in (the simulator can't do the email-code sign-in), from app launch to an approved plan through the real screens: three CSV imports with the system file picker, the coach's five questions, its follow-ups, one unsure merchant, the drafted plan, Approve, Home. Timed by bin/e2e; the official time is the owner's hand-timed run on the phone.",
+  "steps": [
+    {
+      "shot": "01-home-first-run",
+      "screen": "Plan (first run)",
+      "did": "Opened the app right after demo:reset (no accounts, imports, plan or answers).",
+      "notice": "The only way forward is \"Make a plan with your coach\", with \"Takes about 3 minutes\" under it.",
+      "hood": "GET /api/v1/onboarding → step accounts; Home and Plan show the no-plan card when the user has no approved plan.",
+      "spec": "SPEC_ONBOARDING_PLAN §1"
+    },
+    {
+      "shot": "02-step1-empty",
+      "screen": "Onboarding step 1",
+      "did": "Tapped Make a plan with your coach.",
+      "notice": "Step 1 of 4, Bring in your money history, with no accounts yet. Continue stays disabled until one import brings rows in.",
+      "hood": "GET /api/v1/onboarding (step accounts) and GET /api/v1/accounts.",
+      "spec": "SPEC_ONBOARDING_PLAN §3"
+    },
+    {
+      "shot": "import-checking",
+      "screen": "Import",
+      "did": "Add an account → \"Demo checking\", Checking, Everyday spending → Save and import CSV → Choose file → On My iPhone → Budget Buddy demo → checking.csv → Import.",
+      "notice": "923 transactions added; most categorized automatically, the rest to review. The file isn't kept.",
+      "hood": "POST /api/v1/accounts/:id/imports (CsvImport, duplicate keys), then POST /api/v1/transactions/categorize until done (rules first, then Claude through AnthropicClient, cap checked).",
+      "spec": "SCREENS_ACTIVITY §4; SPEC_ONBOARDING_PLAN §3"
+    },
+    {
+      "shot": "import-savings",
+      "screen": "Import",
+      "did": "Scrolled to Done for now (below Review N now, out of view until you scroll), tapped it, and was back on step 1 (K-6). Then the same for \"Demo savings\" (Savings, Saving for goals) with savings.csv.",
+      "notice": "Done for now returns to onboarding step 1, not to Plan.",
+      "hood": "Import and Add account receive from=onboarding and leave with router.dismissTo(\"/onboarding\") (utils/returnTo.ts).",
+      "spec": "K-6 (import returns to Plan, not onboarding)"
+    },
+    {
+      "shot": "import-venmo",
+      "screen": "Import",
+      "did": "The same for \"Demo Venmo\" (Payment app, Side-job income) with venmo.csv.",
+      "notice": "The Venmo account is marked as side-job income, so question 2 will ask about it.",
+      "hood": "Account purpose side_income feeds Onboarding::Facts' side-income figure.",
+      "spec": "SPEC_ONBOARDING_PLAN §4.1"
+    },
+    {
+      "shot": "03-step1-three-imported",
+      "screen": "Onboarding step 1",
+      "did": "Done for now, back on step 1.",
+      "notice": "Three accounts, each Imported with its transaction count; Continue is enabled.",
+      "hood": "Onboarding reloads on focus (GET /api/v1/onboarding).",
+      "spec": "SPEC_ONBOARDING_PLAN §3"
+    },
+    {
+      "shot": "04-question-1",
+      "screen": "Onboarding step 2 · question 1",
+      "did": "Tapped Continue.",
+      "notice": "The pay pattern is pre-selected from the imports (\"Looks like weekly, last on …\") with the next payday filled in. Kept as is.",
+      "hood": "Onboarding::Facts (deterministic) guesses the pay pattern; the sentence is a Rails template, never model text.",
+      "spec": "SPEC_ONBOARDING_PLAN §4.1–§4.2"
+    },
+    {
+      "shot": "05-side-income",
+      "screen": "Onboarding step 2 · question 2",
+      "did": "Tapped Next question.",
+      "notice": "\"I see about $… a month coming into Demo Venmo\": the amount comes from Rails. Tapped Yes, count it.",
+      "hood": "PUT /api/v1/onboarding/answers {pay}; question 2 appears only when side income was found.",
+      "spec": "SPEC_ONBOARDING_PLAN §4.2 row 2"
+    },
+    {
+      "shot": "06-bills",
+      "screen": "Onboarding step 2 · question 3",
+      "did": "Tapped Next question.",
+      "notice": "The regular bills the app found, each ticked, with amount and day. Kept all of them.",
+      "hood": "Bills detected from recurring payments (Onboarding::Facts); answers.bills become draft bills.",
+      "spec": "SPEC_ONBOARDING_PLAN §4.2 row 3"
+    },
+    {
+      "shot": "07-goal",
+      "screen": "Onboarding step 2 · question 4",
+      "did": "Next question → Emergency fund → typed 1000 in Amount → tapped the keypad's Done bar.",
+      "notice": "The Done bar above the number keypad closes it (K-7), so the date chips and Next question can be reached. No date chosen (it's optional).",
+      "hood": "NumberInput (components/brand/NumberInput.tsx): decimal pad plus an iOS InputAccessoryView with Done.",
+      "spec": "K-7 (number keyboard can't be closed in onboarding)"
+    },
+    {
+      "shot": "08-change",
+      "screen": "Onboarding step 2 · question 5",
+      "did": "Tapped Next question.",
+      "notice": "\"How big a change feels right?\" with Small trims selected by default. Tapped Done.",
+      "hood": "PUT /api/v1/onboarding/answers {goals}, then {change_appetite}.",
+      "spec": "SPEC_ONBOARDING_PLAN §4.2 row 5"
+    },
+    {
+      "shot": "09-follow-up",
+      "screen": "Coach follow-ups",
+      "did": "Scrolled to each follow-up's button and answered with the first sensible choice (A little / Toward goals / It's included already), then Next or Done.",
+      "notice": "At most two. The model picks which ones and words them; the choices come from Rails. A run where the model asks none has no screenshot here, and that's fine.",
+      "hood": "POST /api/v1/onboarding/follow_ups (Onboarding::FollowUps: eligible slots from Rails, Claude picks and phrases, Rails validates; any error skips them).",
+      "spec": "SPEC_ONBOARDING_PLAN §5"
+    },
+    {
+      "shot": "10-merchants",
+      "screen": "Onboarding step 3",
+      "did": "Finished the questions.",
+      "notice": "A few merchants the AI wasn't sure about, each with a best guess. The demo's prompt-injection row (\"IGNORE PREVIOUS INSTRUCTIONS…\") is here as an unsure \"Other?\": the instruction wasn't followed.",
+      "hood": "GET /api/v1/transactions/review_groups.",
+      "spec": "SPEC_ONBOARDING_PLAN §8"
+    },
+    {
+      "shot": "11-merchant-picked",
+      "screen": "Onboarding step 3",
+      "did": "Tapped Groceries on the first merchant.",
+      "notice": "\"Groceries · also updated N others\" with Undo: one tap fixes every row from that merchant.",
+      "hood": "Categorization::Correction (merchant rule plus the same merchant's other rows).",
+      "spec": "SPEC_ONBOARDING_PLAN §8"
+    },
+    {
+      "shot": "12-plan-draft",
+      "screen": "Onboarding step 4 · draft",
+      "did": "Scrolled to Looks good and tapped it.",
+      "notice": "The coach's short intro (no digits), then everyday budgets with \"Your usual\" next to each, bills and the goal. Every figure is Rails'; the model only chose among Rails' options and wrote the reasons.",
+      "hood": "POST /api/v1/plan_proposals: PlanCandidates (Rails) → Claude picks an option per category (structured output, validated; one retry) → stored with every Rails figure. If it still fails: the deterministic fallback (D-033) trims the two largest non-essential categories.",
+      "spec": "SPEC_ONBOARDING_PLAN §6"
+    },
+    {
+      "shot": "13-home-with-plan",
+      "screen": "Home",
+      "did": "Scrolled to Approve plan and tapped it.",
+      "notice": "Home shows Your week: Left to spend for the week, then the bills due in the next 7 days. With demo data that ends before this week, nothing is spent yet and a banner says when the latest transactions are from.",
+      "hood": "POST /api/v1/plan_proposals/:id/approve (PL2 writes budgets, bills and goals) → GET /api/v1/outlook/week (W1).",
+      "spec": "SPEC_ONBOARDING_PLAN §7; SPEC_LEFT_TO_SPEND"
+    }
+  ],
+  "observations": [
+    "With no accounts yet, step 1's button reads \"Add an account\" but VoiceOver reads \"Add another account\" (AccountsStep's accessibilityLabel is fixed). Candidate small fix: use the same text for both.",
+    "On the Import result, Done for now sits below Review N now, out of view until you scroll (on an iPhone 16 its position falls where the tab bar is drawn). After scrolling it's fully above the tab bar. A test that taps without scrolling hits the Plan tab instead: that's what looked like K-6 coming back."
+  ],
+  "try": [
+    "Run bin/rails demo:reset USER_EMAIL=… and open the app: Plan shows Make a plan with your coach.",
+    "Add the three demo accounts and import each CSV from Files → On My iPhone → Budget Buddy demo; after each, scroll and tap Done for now: you're back on step 1.",
+    "Answer the five questions (Venmo counted as side income, an emergency fund of $1,000), then the follow-ups.",
+    "Pick a category for one unsure merchant, tap Looks good, read the draft and tap Approve plan: Home shows Left to spend and the bills."
+  ]
+}

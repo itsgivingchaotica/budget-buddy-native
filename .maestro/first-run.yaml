@@ -1,0 +1,125 @@
+# Q1 (timed first run), D-037: a brand-new user from Home to an approved plan,
+# through the real screens: Make a plan → step 1 (three accounts imported with
+# the system file picker) → the coach's five questions → follow-ups → merchants
+# → the drafted plan → Approve → Home. bin/e2e starts it from demo:reset only
+# ("state": "first_run") and copies the demo CSVs into the simulator's Files.
+appId: app.budgetbuddy.mvp.dev
+name: first run
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Make a plan with your coach"
+    timeout: 60000
+- takeScreenshot: 01-home-first-run
+- tapOn: "Make a plan with your coach"
+- extendedWaitUntil:
+    visible: "Bring in your money history"
+    timeout: 15000
+- takeScreenshot: 02-step1-empty
+- runFlow:
+    file: _add-account-import.yaml
+    env: { NAME: "Demo checking", TYPE: "Checking", PURPOSE: "Everyday spending", FILE: "checking" }
+- runFlow:
+    file: _add-account-import.yaml
+    env: { NAME: "Demo savings", TYPE: "Savings", PURPOSE: "Saving for goals", FILE: "savings" }
+- runFlow:
+    file: _add-account-import.yaml
+    env: { NAME: "Demo Venmo", TYPE: "Payment app", PURPOSE: "Side-job income", FILE: "venmo" }
+- takeScreenshot: 03-step1-three-imported
+- scrollUntilVisible:
+    element: "Continue"
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Next payday"
+    timeout: 30000
+- takeScreenshot: 04-question-1
+# Question 1 (pay) is pre-filled from the imports: keep it.
+- scrollUntilVisible: { element: "Next question", centerElement: true }
+- tapOn: "Next question"
+# Question 2 (side income, asked because Venmo is side-job income): count it.
+- extendedWaitUntil:
+    visible: "Yes, count it"
+    timeout: 15000
+- takeScreenshot: 05-side-income
+- scrollUntilVisible: { element: "Yes, count it", centerElement: true }
+- tapOn: "Yes, count it"
+- scrollUntilVisible: { element: "Next question", centerElement: true }
+- tapOn: "Next question"
+# Question 3 (bills): keep the bills the app found.
+- extendedWaitUntil:
+    visible: "These look like regular bills.*"
+    timeout: 15000
+- takeScreenshot: 06-bills
+- scrollUntilVisible: { element: "Next question", centerElement: true }
+- tapOn: "Next question"
+# Question 4 (goals): an emergency fund of $1,000, no date; the keypad closes
+# with the Done bar (K-7).
+- extendedWaitUntil:
+    visible: "What are you saving for or paying down?"
+    timeout: 15000
+- scrollUntilVisible: { element: "Emergency fund", centerElement: true }
+- tapOn: "Emergency fund"
+- scrollUntilVisible: { element: "Amount", centerElement: true }
+- tapOn: "Amount"
+- inputText: "1000"
+- tapOn: "Done, close the keyboard"
+- takeScreenshot: 07-goal
+- scrollUntilVisible: { element: "Next question", centerElement: true }
+- tapOn: "Next question"
+# Question 5 (how big a change): keep "Small trims".
+- extendedWaitUntil:
+    visible: "How big a change feels right?"
+    timeout: 15000
+- takeScreenshot: 08-change
+- scrollUntilVisible: { element: "Done", centerElement: true }
+- tapOn: "Done"
+# The coach may add up to two follow-ups (ON2): the model picks them from a
+# fixed menu, Rails supplies the choices, so the flow taps whichever is shown.
+- extendedWaitUntil:
+    visible: "A couple more.*|A few I wasn't sure about"
+    timeout: 30000
+- runFlow:
+    when: { visible: "A couple more.*" }
+    commands:
+      - takeScreenshot: 09-follow-up
+- repeat:
+    times: 3
+    while: { visible: "A couple more.*" }
+    commands:
+      - scrollUntilVisible: { element: "Next|Done", centerElement: true }
+      - runFlow: { when: { visible: "A little" }, commands: [ { tapOn: "A little" } ] }
+      - runFlow: { when: { visible: "Toward goals" }, commands: [ { tapOn: "Toward goals" } ] }
+      - runFlow: { when: { visible: "It's included already" }, commands: [ { tapOn: "It's included already" } ] }
+      - tapOn: "Next|Done"
+      - waitForAnimationToEnd
+# Step 3: one merchant the AI wasn't sure about gets a category.
+- extendedWaitUntil:
+    visible: "A few I wasn't sure about"
+    timeout: 30000
+- takeScreenshot: 10-merchants
+- scrollUntilVisible: { element: "Groceries", centerElement: true }
+- tapOn: { text: "Groceries", index: 0 }
+- extendedWaitUntil:
+    visible: "Groceries · also updated.*"
+    timeout: 15000
+- takeScreenshot: 11-merchant-picked
+- scrollUntilVisible: { element: "Looks good", centerElement: true }
+- tapOn: "Looks good"
+# Step 4: the coach's draft (Rails computes every figure; D-027).
+- extendedWaitUntil:
+    visible: "Everyday budgets"
+    timeout: 120000
+- takeScreenshot: 12-plan-draft
+- scrollUntilVisible: { element: "Approve plan", centerElement: true }
+- tapOn: "Approve plan"
+- runFlow:
+    when: { visible: "Go to Home" }
+    commands:
+      - tapOn: "Go to Home"
+- extendedWaitUntil:
+    visible: "Your week"
+    timeout: 30000
+- assertVisible: "Left to spend.*"
+- takeScreenshot: 13-home-with-plan
