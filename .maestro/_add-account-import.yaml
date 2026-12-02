@@ -1,16 +1,20 @@
 # QA1/#23: one account through the real first-run path: Add account → name,
 # type, purpose → Save and import CSV → the system file picker (On My iPhone →
-# Budget Buddy demo, copied there by bin/e2e) → Import → Done for now → back into
-# onboarding (Done for now lands on Plan, so Make a plan reopens step 1).
+# Budget Buddy demo, copied there by bin/e2e) → Import → Done for now → back on
+# onboarding step 1 (K-6: Import returns to where it was opened from).
 # env: NAME, TYPE, PURPOSE, FILE (checking | savings | venmo)
 appId: app.budgetbuddy.mvp.dev
 ---
 - tapOn: "Add another account"
 - tapOn: "e.g. Chase checking"
 - inputText: "${NAME}"
-- hideKeyboard
+# return closes the keyboard (hideKeyboard swipes, and on an SE that taps a chip)
+- pressKey: Enter
+- scrollUntilVisible: { element: "${TYPE}", centerElement: true }
 - tapOn: "${TYPE}"
+- scrollUntilVisible: { element: "${PURPOSE}", centerElement: true }
 - tapOn: "${PURPOSE}"
+- scrollUntilVisible: { element: "Save and import CSV", centerElement: true }
 - tapOn: "Save and import CSV"
 - extendedWaitUntil:
     visible: "Choose file"
@@ -41,14 +45,16 @@ appId: app.budgetbuddy.mvp.dev
     text: "Import"
     below: "${FILE}.csv"
 - extendedWaitUntil:
-    visible: "Done for now"
+    visible: ".*transactions? added.*"
     timeout: 180000
 - takeScreenshot: import-${FILE}
+# "Done for now" sits below "Review N now", under the tab bar: scroll first, or
+# the tap goes through to the Plan tab.
+- scrollUntilVisible:
+    element: "Done for now"
+    centerElement: true
+- takeScreenshot: import-${FILE}-scrolled
 - tapOn: "Done for now"
-- extendedWaitUntil:
-    visible: "Make a plan with your coach"
-    timeout: 15000
-- tapOn: "Make a plan with your coach"
 - extendedWaitUntil:
     visible: "Bring in your money history"
     timeout: 15000
