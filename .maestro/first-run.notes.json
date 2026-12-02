@@ -5,16 +5,16 @@
   "steps": [
     {
       "shot": "01-home-first-run",
-      "screen": "Plan (first run)",
+      "screen": "Home (first run)",
       "did": "Opened the app right after demo:reset (no accounts, imports, plan or answers).",
-      "notice": "The only way forward is \"Make a plan with your coach\", with \"Takes about 3 minutes\" under it.",
-      "hood": "GET /api/v1/onboarding → step accounts; Home and Plan show the no-plan card when the user has no approved plan.",
+      "notice": "The set-up card: \"Let's get you set up\" with Get started (#53, D-041).",
+      "hood": "GET /api/v1/outlook/week (no_plan) and GET /api/v1/accounts (none with transactions) → the set-up card on Home and Plan.",
       "spec": "SPEC_ONBOARDING_PLAN §1"
     },
     {
       "shot": "02-step1-empty",
       "screen": "Onboarding step 1",
-      "did": "Tapped Make a plan with your coach.",
+      "did": "Tapped Get started.",
       "notice": "Step 1 of 4, Bring in your money history, with no accounts yet. Continue stays disabled until one import brings rows in.",
       "hood": "GET /api/v1/onboarding (step accounts) and GET /api/v1/accounts.",
       "spec": "SPEC_ONBOARDING_PLAN §3"
@@ -137,7 +137,7 @@
     "On the Import result, Done for now sits below Review N now, out of view until you scroll (on an iPhone 16 its position falls where the tab bar is drawn). After scrolling it's fully above the tab bar. A test that taps without scrolling hits the Plan tab instead: that's what looked like K-6 coming back."
   ],
   "try": [
-    "Run bin/rails demo:reset USER_EMAIL=… and open the app: Plan shows Make a plan with your coach.",
+    "Run bin/rails demo:reset USER_EMAIL=… and open the app: Home shows Let's get you set up with Get started.",
     "Add the three demo accounts and import each CSV from Files → On My iPhone → Budget Buddy demo; after each, scroll and tap Done for now: you're back on step 1.",
     "Answer the five questions (Venmo counted as side income, an emergency fund of $1,000), then the follow-ups.",
     "Pick a category for one unsure merchant, tap Looks good, read the draft and tap Approve plan: Home shows Left to spend and the bills."

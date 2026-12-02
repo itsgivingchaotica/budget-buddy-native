@@ -5,6 +5,8 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { ErrorBox, Loading, NETWORK_ERROR, PressableBox } from "@/components/brand/ui";
 import { UndoToast } from "@/components/brand/UndoToast";
 import { NoPlanCard } from "@/components/home/HomeCards";
+import { listAccounts, type Account } from "@/utils/activityApi";
+import { noPlanVariant } from "@/utils/home";
 import { BillSheet } from "@/components/plan/BillSheet";
 import { BillsSection } from "@/components/plan/BillsSection";
 import { BudgetSheet } from "@/components/plan/BudgetSheet";
@@ -51,6 +53,7 @@ export default function PlanScreen() {
   const [thisMonth, setThisMonth] = useState<string | null>(null);
   const [bills, setBills] = useState<BillList | null>(null);
   const [goals, setGoals] = useState<Goal[] | null>(null);
+  const [accounts, setAccounts] = useState<Account[] | null>(null); // #53: the no-plan card's text
   const [error, setError] = useState<string | null>(null);
   const [approvedAt, setApprovedAt] = useState<string | null>(null); // C6: "Approved <date> · with your coach"
   const [refreshing, setRefreshing] = useState(false);
@@ -71,7 +74,13 @@ export default function PlanScreen() {
 
   const load = useCallback(async (forMonth: string | null = null) => {
     try {
-      const [b, bl, g] = await Promise.all([budgetMonth(forMonth ?? undefined), listBills(), listGoals()]);
+      const [b, bl, g, a] = await Promise.all([
+        budgetMonth(forMonth ?? undefined),
+        listBills(),
+        listGoals(),
+        listAccounts().catch(() => null), // only for the no-plan card; it falls back to "setup"
+      ]);
+      setAccounts(a);
       setBudgets(b);
       if (forMonth === null) setThisMonth(b.month);
       setBills(bl);
@@ -137,7 +146,7 @@ export default function PlanScreen() {
         {error ? <ErrorBox message={error} onRetry={() => load(month)} /> : null}
         {!loaded && !error ? <Loading /> : null}
 
-        {loaded && noPlan ? <NoPlanCard onPlan={() => router.push("/onboarding")} /> : null}
+        {loaded && noPlan ? <NoPlanCard variant={noPlanVariant(accounts)} onPlan={() => router.push("/onboarding")} /> : null}
 
         {loaded && !noPlan ? (
           <>

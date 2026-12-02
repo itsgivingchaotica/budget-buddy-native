@@ -8,7 +8,6 @@ import { WELCOME_HERO_SVG } from "@/components/brand/welcomeHeroSvg";
 import { LegalNote, type LegalKind } from "@/components/welcome/LegalNote";
 import { colors, fonts } from "@/constants/Theme";
 import { useBudgetStore } from "@/store/budget";
-import { listAccounts } from "@/utils/activityApi";
 import { client } from "@/utils/KindeConfig";
 import services from "@/utils/services";
 import { kindeReachable, signInFlow } from "@/utils/welcome";
@@ -43,7 +42,6 @@ export default function WelcomeScreen() {
         openKinde: () => (mode === "signIn" ? client.login() : client.register()),
         markLoggedIn: () => services.storeData("login", "true"),
         loadUser: () => fetchUserData(),
-        countAccounts: async () => (await listAccounts()).length,
         goTo: (route) => router.replace(route),
       });
       if (outcome === "unreachable") setError(OPEN_ERROR);

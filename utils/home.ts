@@ -45,3 +45,16 @@ export function stateMessage(state: string, dataThrough: string | null, today: s
   if (state === "ok" && dataThrough && dataThrough < today) return `Spending counted through ${formatDayWithWeekday(dataThrough, now)}.`;
   return null;
 }
+
+/**
+ * #53 (land on Home; set-up card): which no-plan card Home and Plan show.
+ * "setup" until some account has transactions (no accounts, or accounts
+ * added without importing); then "plan". If the accounts couldn't be loaded
+ * (null), "setup": both buttons open onboarding step 1, which shows the
+ * real state.
+ */
+export type NoPlanVariant = "setup" | "plan";
+
+export function noPlanVariant(accounts: { transaction_count: number }[] | null): NoPlanVariant {
+  return accounts?.some((a) => a.transaction_count > 0) ? "plan" : "setup";
+}

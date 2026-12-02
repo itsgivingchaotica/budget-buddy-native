@@ -1,15 +1,15 @@
 // C9 (welcome and account screens): sign-in helpers for the Welcome screen,
 // kept as plain functions so they can be tested.
 
-export type PostLoginRoute = "/activity" | "/";
+export type PostLoginRoute = "/";
 
 /**
- * Where to go after signing in (SCREENS_WELCOME.md §4.1, D-019): with no
- * accounts yet, first run starts on Activity ("Add your first account");
- * otherwise Home.
+ * Where to go after signing in: always Home (D-041, #53, amending D-023).
+ * A user with no plan sees the no-plan card there, which opens onboarding
+ * step 1; the first run no longer starts on Activity.
  */
-export function postLoginRoute(accountCount: number): PostLoginRoute {
-  return accountCount === 0 ? "/activity" : "/";
+export function postLoginRoute(): PostLoginRoute {
+  return "/";
 }
 
 /**
@@ -50,7 +50,6 @@ export async function signInFlow(deps: {
   openKinde: () => Promise<unknown>; // client.login() or client.register()
   markLoggedIn: () => Promise<void>;
   loadUser: () => Promise<void>; // GET /me
-  countAccounts: () => Promise<number>;
   goTo: (route: PostLoginRoute) => void;
 }): Promise<SignInOutcome> {
   if (!(await deps.reachable())) return "unreachable";
@@ -58,13 +57,11 @@ export async function signInFlow(deps: {
   if (!token) return "cancelled";
 
   await deps.markLoggedIn();
-  let accounts = 1; // if /me or /accounts fails, go Home (the tabs retry /me)
   try {
     await deps.loadUser();
-    accounts = await deps.countAccounts();
   } catch {
-    // keep the default
+    // go Home anyway: the tabs retry /me
   }
-  deps.goTo(postLoginRoute(accounts));
+  deps.goTo(postLoginRoute());
   return "signed_in";
 }

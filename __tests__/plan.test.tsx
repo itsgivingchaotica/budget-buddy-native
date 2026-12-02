@@ -29,7 +29,8 @@ jest.mock("@/utils/planApi", () => {
   for (const k of names) out[k] = (...a: unknown[]) => (mockPlan as Record<string, jest.Mock>)[k](...a);
   return out;
 });
-jest.mock("@/utils/activityApi", () => ({ listAccounts: jest.fn(async () => [{ id: 1, name: "Everyday Checking" }]) }));
+const mockListAccounts = jest.fn(async (): Promise<unknown> => [{ id: 1, name: "Everyday Checking", transaction_count: 40 }]);
+jest.mock("@/utils/activityApi", () => ({ listAccounts: () => mockListAccounts() }));
 const mockCurrentPlan = jest.fn();
 jest.mock("@/utils/planDraftApi", () => ({ currentPlan: (...a: unknown[]) => mockCurrentPlan(...a) }));
 jest.mock("@/utils/api", () => ({ api: {} }));
@@ -312,6 +313,18 @@ describe("Plan screen (C8)", () => {
     await waitFor(() => expect(mockPlan.addContribution).toHaveBeenCalledWith(7, { amount: "50.00", contributed_on: TODAY }));
     fireEvent.press(await screen.findByLabelText("Undo"));
     await waitFor(() => expect(mockPlan.undoContribution).toHaveBeenCalledWith(7, 55));
+  });
+
+  it("no plan, no transactions yet (#53): the set-up card opens onboarding step 1", async () => {
+    mockListAccounts.mockResolvedValueOnce([{ id: 1, name: "Everyday Checking", transaction_count: 0 }]);
+    mockPlan.budgetMonth.mockResolvedValue(budgets({ plan_exists: false, categories: [] }));
+    mockPlan.listBills.mockResolvedValue(bills([]));
+    mockPlan.listGoals.mockResolvedValue([]);
+    render(<PlanScreen />);
+    expect(await screen.findByText("Let's get you set up")).toBeTruthy();
+    expect(screen.getByText("Add your accounts and transactions, and I'll help you make a plan.")).toBeTruthy();
+    fireEvent.press(screen.getByText("Get started"));
+    expect(mockPush).toHaveBeenCalledWith("/onboarding");
   });
 
   it("no plan at all: the Let's make a plan card, no segments", async () => {

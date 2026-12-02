@@ -1,0 +1,27 @@
+# #53 (land on Home after sign-in; set-up card), D-041: right after demo:reset
+# (no accounts, no transactions, no plan), Home and Plan both show "Let's get
+# you set up" with Get started, which opens onboarding step 1. bin/e2e starts
+# it from demo:reset only ("state": "first_run"). The sign-in landing itself
+# can't be driven here (Kinde's email code); utils/welcome tests cover it.
+appId: app.budgetbuddy.mvp.dev
+name: setup-card
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Get started"
+    timeout: 60000
+- assertVisible: "Let's get you set up"
+- assertNotVisible: "Make a plan with your coach"
+- takeScreenshot: 01-home-setup-card
+- tapOn: "Plan, tab.*"
+- extendedWaitUntil:
+    visible: "Get started"
+    timeout: 15000
+- takeScreenshot: 02-plan-setup-card
+- tapOn: "Get started"
+- extendedWaitUntil:
+    visible: "Bring in your money history"
+    timeout: 15000
+- takeScreenshot: 03-onboarding-step1

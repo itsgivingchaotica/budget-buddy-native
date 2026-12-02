@@ -1,0 +1,36 @@
+{
+  "title": "Set-up card (first run)",
+  "state": "first_run",
+  "summary": "#53 (land on Home after sign-in; set-up card), D-041: a brand-new demo user with no accounts or transactions sees the set-up card on Home and on Plan; Get started opens onboarding step 1.",
+  "steps": [
+    {
+      "shot": "01-home-setup-card",
+      "screen": "Home (first run)",
+      "did": "Opened the app right after demo:reset (no accounts, imports, plan or answers).",
+      "notice": "\"Let's get you set up. Add your accounts and transactions, and I'll help you make a plan.\" with Get started; under it, No accounts yet with Go to Activity.",
+      "hood": "GET /api/v1/outlook/week → state no_plan; GET /api/v1/accounts → none with transactions → noPlanVariant = setup (utils/home.ts).",
+      "spec": "D-041; SPEC_ONBOARDING_PLAN §1"
+    },
+    {
+      "shot": "02-plan-setup-card",
+      "screen": "Plan (first run)",
+      "did": "Tapped the Plan tab.",
+      "notice": "The same set-up card, same text and button.",
+      "hood": "Plan loads budgets, bills, goals and accounts together; no plan → NoPlanCard with the same variant.",
+      "spec": "D-041"
+    },
+    {
+      "shot": "03-onboarding-step1",
+      "screen": "Onboarding step 1",
+      "did": "Tapped Get started.",
+      "notice": "Step 1 of 4, Bring in your money history, with no accounts yet.",
+      "hood": "router.push(\"/onboarding\") → GET /api/v1/onboarding (step accounts).",
+      "spec": "SPEC_ONBOARDING_PLAN §3"
+    }
+  ],
+  "try": [
+    "Run bin/rails demo:reset USER_EMAIL=… and open the app: Home shows Let's get you set up with Get started.",
+    "Tap Plan: the same card. Tap Get started: onboarding step 1.",
+    "After importing one CSV, go back to Home: the card says Your transactions are in… with Make a plan with your coach."
+  ]
+}

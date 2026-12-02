@@ -6,7 +6,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Button, Card, LinkButton, PressableBox } from "@/components/brand/ui";
 import { Mascot } from "@/components/brand/Mascot";
 import { colors, fonts, minTouch, radius } from "@/constants/Theme";
-import { billDueLabel, goalLine, weekDays } from "@/utils/home";
+import { billDueLabel, goalLine, weekDays, type NoPlanVariant } from "@/utils/home";
 import type { BillItem, GoalThisWeek, WeekOutlook } from "@/utils/homeApi";
 import { dollarsDown, leftDisplay, spentShare } from "@/utils/money";
 import { amountWithoutSign, plural } from "@/utils/format";
@@ -134,21 +134,28 @@ export function GoalsCard({ goals }: { goals: GoalThisWeek[] }) {
   );
 }
 
-/** No plan yet (screens/Home-No-Plan.png). */
-export function NoPlanCard({ onPlan }: { onPlan: () => void }) {
+/**
+ * No plan yet (screens/Home-No-Plan.png), on Home and Plan. #53: "setup"
+ * while there are no transactions yet, "plan" once there are; both buttons
+ * open onboarding step 1.
+ */
+export function NoPlanCard({ variant, onPlan }: { variant: NoPlanVariant; onPlan: () => void }) {
+  const setup = variant === "setup";
   return (
     <Card style={styles.noPlan}>
       <View style={styles.center}>
         <Mascot size={150} />
       </View>
       <Text style={styles.noPlanTitle} accessibilityRole="header">
-        Let&apos;s make a plan together
+        {setup ? "Let's get you set up" : "Let's make a plan together"}
       </Text>
       <Text style={styles.noPlanBody}>
-        Your transactions are in. Answer a few questions and your coach will draft weekly budgets, bills and goals for you to approve.
+        {setup
+          ? "Add your accounts and transactions, and I'll help you make a plan."
+          : "Your transactions are in. Answer a few questions and your coach will draft weekly budgets, bills and goals for you to approve."}
       </Text>
-      <Button label="Make a plan with your coach" onPress={onPlan} />
-      <Text style={styles.small}>Takes about 3 minutes</Text>
+      <Button label={setup ? "Get started" : "Make a plan with your coach"} onPress={onPlan} />
+      {setup ? null : <Text style={styles.small}>Takes about 3 minutes</Text>}
     </Card>
   );
 }
