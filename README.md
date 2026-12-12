@@ -40,7 +40,7 @@ npm install
 cp .env.example .env   # EXPO_PUBLIC_API_BASE_URL (your Mac's LAN IP, with the /api/v1 prefix) and the EXPO_PUBLIC_KINDE_* values
 ```
 
-App variables (names only): `EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_KINDE_APP_DOMAIN`, `EXPO_PUBLIC_KINDE_CLIENT_ID`, `EXPO_PUBLIC_KINDE_AUDIENCE`, `EXPO_PUBLIC_KINDE_ALLOWED_CALLBACK_URL`, `EXPO_PUBLIC_KINDE_LOGOUT_REDIRECT_URL`. Kinde redirects use `budget-buddy-scheme://kinde_callback` and `budget-buddy-scheme://kinde_logout`.
+App variables (names only): `EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_KINDE_APP_DOMAIN`, `EXPO_PUBLIC_KINDE_CLIENT_ID`, `EXPO_PUBLIC_KINDE_AUDIENCE`, `EXPO_PUBLIC_KINDE_ALLOWED_CALLBACK_URL`, `EXPO_PUBLIC_KINDE_LOGOUT_REDIRECT_URL`. Use the Development environment's Kinde values: its sign-ins work only with a development server (D-055). Kinde redirects use `budget-buddy-scheme://kinde_callback` and `budget-buddy-scheme://kinde_logout`.
 
 **On an iPhone** (a development build; Expo Go only runs the newest SDK):
 
