@@ -19,7 +19,7 @@ It prints the report's path: `test-runs/<date>-<task>/REPORT.html` (gitignored, 
    ```
 2. **The app on the simulator:** build the development build for the iPhone 16 simulator (Xcode: `ios/bbclient.xcworkspace`, destination iPhone 16, ▶; or `xcodebuild … -sdk iphonesimulator`) and leave the simulator booted. Another simulator: `E2E_SIMULATOR="iPhone SE (3rd generation)" bin/e2e …`.
 3. **Servers:** Rails (`bin/rails server -b 0.0.0.0` in `bb-server`) and Metro (`npx expo start`).
-4. **The test user:** its email goes in `.env.local` as `E2E_USER_EMAIL` (gitignored; never in the repo, logs or reports). The owner signs in once on the simulator (Kinde sign-in is email code only). Flows never sign in or clear the app's state. If the session has expired, `bin/e2e` stops before resetting anything and asks for a new sign-in.
+4. **The test user:** exists only in Kinde's Development environment (D-055, separate Kinde development environment). Its email goes in `.env.local` as `E2E_USER_EMAIL` (gitignored; never in the repo, logs or reports). The owner signs in once on the simulator (Kinde sign-in is email code only). Flows never sign in or clear the app's state. If the session has expired, `bin/e2e` stops before resetting anything and asks for a new sign-in.
 
 ## What a run does
 
