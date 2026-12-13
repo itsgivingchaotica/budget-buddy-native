@@ -3,6 +3,7 @@ import { Animated, Modal, PanResponder, Pressable, StyleSheet, Text, View } from
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import { PressableBox } from "@/components/brand/ui";
+import { LegalNote } from "@/components/welcome/LegalNote";
 import { colors, fonts } from "@/constants/Theme";
 import { accountRows, fetchMe, initial, type Me } from "@/utils/account";
 
@@ -11,7 +12,7 @@ const DISMISS_DRAG = 80; // points dragged down to close
 /**
  * C9: the account sheet (docs/product/SCREENS_WELCOME.md §5,
  * screens/Account-Sheet.png): who's signed in, read-only week start and
- * time zone, and Log out. A plain Modal with a slide-up animation (no
+ * time zone, the privacy note (PRIV1, privacy basics), and Log out. A plain Modal with a slide-up animation (no
  * bottom-sheet library). Closes on swipe down, a tap on the scrim, or back.
  */
 export function AccountSheet({
@@ -29,6 +30,7 @@ export function AccountSheet({
 }) {
   const insets = useSafeAreaInsets();
   const [me, setMe] = useState<Me | null>(null);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const drag = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -94,11 +96,25 @@ export function AccountSheet({
           <Row label="Time zone" value={rows.timeZone} />
         </View>
 
+        <PressableBox
+          onPress={() => setPrivacyOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Your privacy"
+          style={[styles.card, styles.row]}
+        >
+          <Text style={styles.rowLabel}>Your privacy</Text>
+          <Text style={styles.rowValue} accessibilityElementsHidden importantForAccessibility="no">
+            ›
+          </Text>
+        </PressableBox>
+
         <PressableBox onPress={onLogout} accessibilityRole="button" accessibilityLabel="Log out" style={styles.logout}>
           <Text style={styles.logoutText}>Log out</Text>
         </PressableBox>
 
         <Text style={styles.footer}>Budget Buddy {version} · sign-in by Kinde</Text>
+        {/* Rendered inside the sheet's Modal, so iOS presents it on top. */}
+        <LegalNote kind={privacyOpen ? "privacy" : null} onClose={() => setPrivacyOpen(false)} />
       </Animated.View>
     </Modal>
   );

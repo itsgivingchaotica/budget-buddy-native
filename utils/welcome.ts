@@ -65,3 +65,13 @@ export async function signInFlow(deps: {
   deps.goTo(postLoginRoute());
   return "signed_in";
 }
+
+/**
+ * PRIV1 (privacy basics; amends D-023): sign-up is closed while Budget Buddy is
+ * invite only. Open only when the build sets EXPO_PUBLIC_SIGNUP_OPEN=true
+ * exactly; anything else, or nothing, keeps it closed in every build.
+ */
+export const INVITE_ONLY = "Budget Buddy is invite only for now.";
+export function signUpOpen(value: string | undefined = process.env.EXPO_PUBLIC_SIGNUP_OPEN): boolean {
+  return value === "true";
+}

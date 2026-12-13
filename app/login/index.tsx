@@ -10,14 +10,16 @@ import { colors, fonts } from "@/constants/Theme";
 import { useBudgetStore } from "@/store/budget";
 import { client } from "@/utils/KindeConfig";
 import services from "@/utils/services";
-import { kindeReachable, signInFlow } from "@/utils/welcome";
+import { INVITE_ONLY, kindeReachable, signInFlow, signUpOpen } from "@/utils/welcome";
 
 const HERO_RATIO = 420 / 390; // welcome-hero.svg
 const OPEN_ERROR = "Couldn't open sign-in. Check your connection and try again.";
 
 /**
  * C9: the signed-out Welcome screen (docs/product/SCREENS_WELCOME.md §4,
- * screens/Welcome-A.png, D-023). Replaces the old login screen.
+ * screens/Welcome-A.png, D-023). Replaces the old login screen. While sign-up
+ * is closed (PRIV1, the default in every build), "Create an account" is
+ * replaced by the invite-only line.
  */
 export default function WelcomeScreen() {
   const router = useRouter();
@@ -82,7 +84,11 @@ export default function WelcomeScreen() {
             </Text>
           ) : null}
           <WelcomeButton label="Sign in" filled busy={busy === "signIn"} disabled={!!busy} onPress={() => start("signIn")} />
-          <WelcomeButton label="Create an account" busy={busy === "signUp"} disabled={!!busy} onPress={() => start("signUp")} />
+          {signUpOpen() ? (
+            <WelcomeButton label="Create an account" busy={busy === "signUp"} disabled={!!busy} onPress={() => start("signUp")} />
+          ) : (
+            <Text style={styles.inviteOnly}>{INVITE_ONLY}</Text>
+          )}
 
           <Text style={styles.legal}>
             By continuing you agree to our{" "}
@@ -143,6 +149,7 @@ const styles = StyleSheet.create({
   outlined: { backgroundColor: colors.birch, borderWidth: 2, borderColor: colors.pine },
   dim: { opacity: 0.6 },
   buttonText: { fontFamily: fonts.bodySemiBold, fontSize: 17 },
+  inviteOnly: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.bark, textAlign: "center", marginTop: 4 },
   legal: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.barkSecondary, textAlign: "center", marginTop: 4 },
   link: { fontFamily: fonts.bodySemiBold, color: colors.pine, textDecorationLine: "underline" },
 });
