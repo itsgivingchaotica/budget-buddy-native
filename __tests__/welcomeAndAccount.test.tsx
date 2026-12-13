@@ -1,6 +1,6 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { kindeReachable, postLoginRoute, signInFlow } from "@/utils/welcome";
+import { kindeReachable, postLoginRoute, signInFlow, signUpOpen } from "@/utils/welcome";
 import { accountRows, initial, timeZoneCity, weekStartLabel } from "@/utils/account";
 
 const mockReplace = jest.fn();
@@ -80,10 +80,29 @@ describe("post-login routing (C9)", () => {
 });
 
 describe("Welcome screen (C9)", () => {
-  it("renders the name, both buttons and both legal links", () => {
+  afterEach(() => {
+    delete process.env.EXPO_PUBLIC_SIGNUP_OPEN;
+  });
+
+  it("sign-up is open only when the build says exactly \"true\" (PRIV1)", () => {
+    expect(signUpOpen("true")).toBe(true);
+    for (const v of [undefined, "", "false", "TRUE", "1", "yes", " true"]) expect(signUpOpen(v)).toBe(false);
+  });
+
+  it("closed by default: no Create an account, the invite-only line instead (PRIV1)", () => {
+    render(<WelcomeScreen />);
+    expect(screen.queryByRole("button", { name: "Create an account" })).toBeNull();
+    expect(screen.getByText("Budget Buddy is invite only for now.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Privacy Policy" })).toBeTruthy();
+  });
+
+  it("renders the name, both buttons and both legal links when sign-up is open", () => {
+    process.env.EXPO_PUBLIC_SIGNUP_OPEN = "true";
     render(<WelcomeScreen />);
     expect(screen.getByRole("header", { name: "Budget Buddy" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
+    expect(screen.queryByText("Budget Buddy is invite only for now.")).toBeNull();
     expect(screen.getByRole("button", { name: "Create an account" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Terms" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Privacy Policy" })).toBeTruthy();
@@ -102,6 +121,7 @@ describe("Welcome screen (C9)", () => {
   it("Create an account opens Kinde sign-up; with no accounts it lands on Home (#53)", async () => {
     global.fetch = jest.fn(async () => ({ ok: true })) as never;
     mockRegister.mockResolvedValue({ access_token: "t" });
+    process.env.EXPO_PUBLIC_SIGNUP_OPEN = "true";
     render(<WelcomeScreen />);
     fireEvent.press(screen.getByRole("button", { name: "Create an account" }));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/"));
@@ -112,6 +132,19 @@ describe("Welcome screen (C9)", () => {
     render(<WelcomeScreen />);
     fireEvent.press(screen.getByRole("link", { name: "Terms" }));
     expect(screen.getByText("Budget Buddy is a portfolio project, not financial advice.")).toBeTruthy();
+  });
+
+  it("Privacy Policy opens the privacy note without signing in (PRIV1)", () => {
+    render(<WelcomeScreen />);
+    fireEvent.press(screen.getByRole("link", { name: "Privacy Policy" }));
+    for (const heading of ["What we store", "How it's protected", "Who sees what", "Export or delete your data"]) {
+      expect(screen.getByRole("header", { name: heading })).toBeTruthy();
+    }
+    expect(screen.getByText("Coach chats aren't saved: they disappear when you close the app.")).toBeTruthy();
+    expect(screen.getByText(/privacy@siobhan-ebert\.dev/)).toBeTruthy();
+    expect(mockLogin).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByRole("button", { name: "Back to Back" }));
+    expect(screen.queryByRole("header", { name: "What we store" })).toBeNull();
   });
 });
 
@@ -141,6 +174,15 @@ describe("Account sheet (C9)", () => {
     expect(screen.getByText("Budget Buddy 1.0.0 · sign-in by Kinde")).toBeTruthy();
     fireEvent.press(screen.getByRole("button", { name: "Log out" }));
     expect(onLogout).toHaveBeenCalled();
+  });
+
+  it("opens the privacy note from the account sheet (PRIV1)", () => {
+    mockFetchMe.mockReturnValue(new Promise(() => {}));
+    render(<AccountSheet visible firstName="Sam" email="sam@example.com" onClose={jest.fn()} onLogout={jest.fn()} />);
+    expect(screen.queryByRole("header", { name: "Who sees what" })).toBeNull();
+    fireEvent.press(screen.getByRole("button", { name: "Your privacy" }));
+    expect(screen.getByRole("header", { name: "Who sees what" })).toBeTruthy();
+    expect(screen.getByText(/Anthropic deletes this data within 30 days/)).toBeTruthy();
   });
 
   it("Home has the account button and no Log out button of its own", () => {
