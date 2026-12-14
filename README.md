@@ -57,13 +57,15 @@ App variables (names only): `EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_KINDE_APP_D
 Built and signed by EAS Build (free plan: 15 iOS builds a month, low-priority queue), then sent to TestFlight with EAS Submit. Nothing here changes the Xcode development build above.
 
 - `eas.json`'s `production` profile sets `APP_VARIANT=production` (bundle ID `dev.siobhan-ebert.budgetbuddy`; every other build keeps `app.budgetbuddy.mvp.dev`) and reads the app values from the Expo project's **production** environment. EAS keeps the build number and adds one per build; the version is `app.config.ts`'s.
-- The production values are never in this repo or in `.env` (which is never uploaded). The names a production build needs are listed at the end of [`.env.example`](.env.example); set each once with `npx eas-cli@latest env:create --environment production --visibility plaintext --name <NAME> --value <value>`. Production values only: the CloudFront address with `/api/v1`, and Kinde **Production**'s domain, client ID and audience.
+- The production values are never in this repo or in `.env` (which is never uploaded). The names a production build needs are listed at the end of [`.env.example`](.env.example); set each once with `npx eas-cli@latest env:set production --visibility plaintext --name <NAME> --value "<value>"` (`env:create` is deprecated). Production values only: the CloudFront address with `/api/v1`, and Kinde **Production**'s domain, client ID and audience.
 - `ITSAppUsesNonExemptEncryption` is `NO` (standard HTTPS only), so builds aren't held as "Missing Compliance".
 
 ```bash
 npx eas-cli@latest build --platform ios --profile production
 npx eas-cli@latest submit --platform ios --profile production --latest
 ```
+
+Privacy policy URL (TestFlight test information): this repo's [`PRIVACY.md`](PRIVACY.md), the same text as the in-app note; a test fails if they differ.
 
 Testers: the owner is the only internal tester; external groups "Testers" (2–3 people) and "Reviewers" get builds after Apple's beta review (D-053, no web demo in M3).
 
