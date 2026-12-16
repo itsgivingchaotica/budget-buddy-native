@@ -23,6 +23,13 @@ The Expo / React Native app for **Budget Buddy**, a budgeting app that turns the
 
 **Screens do no maths.** Every figure comes from the API; the app only rounds for display (`utils/money.ts`, always against the user: what's left rounds down, overspending rounds up).
 
+## Where it runs (M3)
+
+- **On iPhones through TestFlight:** the owner, a few invited testers (each added by hand; sign-up is closed), and a demo account for reviewers whose data resets every night. Built by EAS Build from the `production` profile ([below](#production-build-for-testflight-ios1)).
+- **Against the production API:** CloudFront in front of one small AWS server (Rails, Postgres), with Kinde Production for sign-in. The app holds no secrets: its `EXPO_PUBLIC_*` values (API address, Kinde domain and client ID) are public by design, and sign-in uses PKCE.
+- **Privacy:** the privacy note is in the app (Welcome, and Account → Your privacy) and at [`PRIVACY.md`](PRIVACY.md).
+- Architecture diagram, runbook and operations: the server repo's README ("Running in production") and `docs/DEPLOYMENT.md`.
+
 ## Stack
 
 Expo SDK 54 (New Architecture) · React Native 0.81 · TypeScript · expo-router (file-based routes in `app/`) · Zustand · NativeWind 4 · Kinde auth · Jest (jest-expo) · Maestro for simulator walkthroughs.
