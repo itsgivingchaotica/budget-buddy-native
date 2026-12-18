@@ -257,7 +257,7 @@ function BillsEditor({
       })}
       {adding ? (
         <View style={styles.addForm}>
-          <TextInput value={name} onChangeText={setName} placeholder="Bill name" accessibilityLabel="Bill name" style={styles.input} maxLength={80} />
+          <TextInput value={name} onChangeText={setName} placeholder="Bill name" placeholderTextColor={colors.hint} accessibilityLabel="Bill name" style={styles.input} maxLength={80} />
           <NumberInput value={amount} onChangeText={setAmount} placeholder="Amount" keyboardType="decimal-pad" accessibilityLabel="Bill amount" style={styles.input} />
           <View style={styles.dayRow}>
             <PressableBox onPress={() => setDay((d) => Math.max(1, d - 1))} accessibilityRole="button" accessibilityLabel="Earlier day" style={styles.step}>
@@ -335,7 +335,7 @@ function GoalsEditor({
         <View key={g.kind} style={styles.card}>
           <Text style={styles.formTitle}>{GOAL_LABELS[g.kind]}</Text>
           {g.kind !== "emergency_fund" ? (
-            <TextInput value={g.name ?? ""} onChangeText={(name) => edit(g.kind, { name })} placeholder="Name, e.g. Car insurance" accessibilityLabel={`${GOAL_LABELS[g.kind]} name`} style={styles.input} maxLength={80} />
+            <TextInput value={g.name ?? ""} onChangeText={(name) => edit(g.kind, { name })} placeholder={g.kind === "debt_payoff" ? "Name, e.g. Car loan" : "Name, e.g. Car insurance"} placeholderTextColor={colors.hint} accessibilityLabel={`${GOAL_LABELS[g.kind]} name`} style={styles.input} maxLength={80} />
           ) : null}
           {g.kind === "debt_payoff" ? (
             <>

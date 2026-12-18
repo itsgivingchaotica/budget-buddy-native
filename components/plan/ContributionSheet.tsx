@@ -86,7 +86,7 @@ export function ContributionSheet({
       {!debt ? (
         <View style={styles.field}>
           <Text style={styles.label}>Note (optional)</Text>
-          <TextInput value={note} onChangeText={setNote} placeholder="e.g. from my paycheck" accessibilityLabel="Note" style={styles.input} maxLength={200} />
+          <TextInput value={note} onChangeText={setNote} placeholder="e.g. from my paycheck" placeholderTextColor={colors.hint} accessibilityLabel="Note" style={styles.input} maxLength={200} />
         </View>
       ) : null}
       {error ? <ErrorBox message={error} /> : null}

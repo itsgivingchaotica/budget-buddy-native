@@ -119,7 +119,7 @@ export function BillSheet({
       ) : null}
 
       <Field label="Name">
-        <TextInput value={name} onChangeText={setName} placeholder="e.g. Phone" accessibilityLabel="Bill name" style={styles.input} maxLength={80} />
+        <TextInput value={name} onChangeText={setName} placeholder="e.g. Phone" placeholderTextColor={colors.hint} accessibilityLabel="Bill name" style={styles.input} maxLength={80} />
       </Field>
       <Field label="Amount">
         <NumberInput
