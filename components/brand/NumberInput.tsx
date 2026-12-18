@@ -10,12 +10,14 @@ import { InputAccessoryView, Keyboard, Platform, StyleSheet, Text, TextInput, Vi
 import { PressableBox } from "@/components/brand/ui";
 import { colors, fonts, minTouch } from "@/constants/Theme";
 
-export function NumberInput({ keyboardType = "decimal-pad", ...props }: TextInputProps) {
+// K-8 (input hints too faint to read): hints default to colors.hint, since
+// iOS's own placeholder colour is far too pale on our white fields.
+export function NumberInput({ keyboardType = "decimal-pad", placeholderTextColor = colors.hint, ...props }: TextInputProps) {
   const barId = `number-done-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const ios = Platform.OS === "ios";
   return (
     <>
-      <TextInput {...props} keyboardType={keyboardType} inputAccessoryViewID={ios ? barId : undefined} />
+      <TextInput {...props} keyboardType={keyboardType} placeholderTextColor={placeholderTextColor} inputAccessoryViewID={ios ? barId : undefined} />
       {ios ? (
         <InputAccessoryView nativeID={barId}>
           <View style={styles.bar}>

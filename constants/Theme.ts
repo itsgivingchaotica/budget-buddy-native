@@ -11,6 +11,7 @@ export const colors = {
   chestnut: "#8E4A1F", // accent text, "needs review" chip text
   bark: "#3A2A1E", // text
   barkSecondary: "#5B4A3C", // secondary text
+  hint: "#6E5D4F", // input hints (placeholders), K-8: 6.3:1 on white, 5.6:1 on birch (WCAG AA needs 4.5:1)
   ember: "#C0563A", // over budget: always with an icon and a label; Log out border
   emberDark: "#A8432B", // error text, Log out label (C9)
   reviewChip: "#F6E7DA", // "needs review" chip background

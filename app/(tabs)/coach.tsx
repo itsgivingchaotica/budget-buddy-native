@@ -95,7 +95,7 @@ export default function CoachScreen() {
             value={draft}
             onChangeText={setDraft}
             placeholder="Ask about your money"
-            placeholderTextColor={colors.barkSecondary}
+            placeholderTextColor={colors.hint}
             maxLength={MAX_QUESTION}
             editable={!pending}
             returnKeyType="send"

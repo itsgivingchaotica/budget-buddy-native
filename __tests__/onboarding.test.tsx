@@ -305,6 +305,19 @@ describe("Onboarding screen (C5)", () => {
     await waitFor(() => expect(mockOnb.saveAnswers).toHaveBeenLastCalledWith({ goals: [expect.objectContaining({ kind: "emergency_fund", amount: "2000", date })] }));
   });
 
+  it("K-8: the debt's name hint gives a debt example (Car loan); other goals keep Car insurance", async () => {
+    const goalsQ = { ...QUESTIONS.find((q) => q.id === "goals")!, options: [{ value: "debt_payoff", label: "Pay off a debt" }, { value: "upcoming_payment", label: "Upcoming payment" }] };
+    mockOnb.getOnboarding.mockResolvedValue(
+      state({ step: "interview", questions: QUESTIONS.map((q) => (q.id === "goals" ? goalsQ : q)), answers: { pay: { frequency: "biweekly" }, side_income: "yes", bills: [] } })
+    );
+    render(<OnboardingScreen />);
+    expect(await screen.findByText("Question 4 of 5")).toBeTruthy();
+    fireEvent.press(screen.getAllByText("Pay off a debt")[0]);
+    expect(screen.getByLabelText("Pay off a debt name").props.placeholder).toBe("Name, e.g. Car loan");
+    fireEvent.press(screen.getAllByText("Upcoming payment")[0]);
+    expect(screen.getByLabelText("Upcoming payment name").props.placeholder).toBe("Name, e.g. Car insurance");
+  });
+
   it("a server validation message is shown and the question stays", async () => {
     mockOnb.getOnboarding.mockResolvedValue(state({ step: "interview" }));
     mockOnb.saveAnswers.mockRejectedValueOnce({ response: { data: { errors: { pay: ["next_pay_on must be a date (YYYY-MM-DD)"] } } } });

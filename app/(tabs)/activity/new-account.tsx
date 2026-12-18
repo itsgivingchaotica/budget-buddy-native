@@ -60,7 +60,7 @@ export default function NewAccountScreen() {
             value={name}
             onChangeText={setName}
             placeholder="e.g. Chase checking"
-            placeholderTextColor={colors.barkSecondary}
+            placeholderTextColor={colors.hint}
             accessibilityLabelledBy="nameLabel"
             accessibilityLabel="Name"
             maxLength={60}
